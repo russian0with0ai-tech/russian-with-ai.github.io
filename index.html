@@ -1,0 +1,1205 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Русский с ИИ-репетитором</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<script src="config.js"></script>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("th")||"light"}catch(e){document.documentElement.dataset.theme="light"}</script>
+<style>
+:root{--bg:#f3f7ff;--card:#fff;--ink:#1f2330;--mut:#6b7080;--acc:#3a6fe0;--acc2:#e3ecff;--onacc:#fff;--line:#d9e3f5;--ok:#2e7d4f;--bad:#c2392b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17181d;--card:#212329;--ink:#ecebe7;--mut:#9a9ca8;--acc:#7fa6ff;--acc2:#232c3d;--onacc:#14161c;--line:#33353d;--ok:#6cc58b;--bad:#ef6a5a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#17181d;--card:#212329;--ink:#ecebe7;--mut:#9a9ca8;--acc:#7fa6ff;--acc2:#232c3d;--onacc:#14161c;--line:#33353d;--ok:#6cc58b;--bad:#ef6a5a;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--font)}
+.wrap{max-width:820px;margin:0 auto;padding:20px 16px 48px}
+header h1{font-size:2rem;margin:.2em 0 .1em;letter-spacing:-.5px}
+header h1 span{color:var(--acc)}
+header p{margin:0 0 18px;color:var(--mut);font-family:var(--font)}
+nav{display:flex;gap:6px;border-bottom:1px solid var(--line);margin-bottom:20px;font-family:var(--font)}
+nav button{background:none;border:0;padding:10px 14px;font:inherit;font-weight:600;color:var(--mut);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px}
+nav button.on{color:var(--acc);border-color:var(--acc)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.card h3{margin:0 0 6px;font-size:1.1rem}
+.card p{margin:0 0 10px;font-size:.95rem;color:var(--mut);font-family:var(--font)}
+.ex{background:var(--acc2);border-radius:8px;padding:8px 10px;font-size:.95rem;margin-bottom:10px}
+button.btn{background:var(--acc);color:var(--onacc);border:0;border-radius:8px;padding:9px 14px;font:600 .9rem var(--font);cursor:pointer}
+button.btn.alt{background:none;color:var(--acc);border:1px solid var(--acc)}
+button.btn:disabled{opacity:.5;cursor:default}
+.hide{display:none}
+.opt{display:block;width:100%;text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:6px 0;font:inherit;cursor:pointer}
+.opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,var(--card))}
+.opt.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 15%,var(--card))}
+.q{font-size:1.15rem;margin:8px 0}
+.meta{font-family:var(--font);color:var(--mut);font-size:.85rem}
+#log{min-height:260px;max-height:55vh;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:4px 0 12px}
+.msg{padding:10px 13px;border-radius:12px;max-width:88%;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.u{align-self:flex-end;background:var(--acc);color:var(--onacc);font-family:var(--font)}
+.msg.a{align-self:flex-start;background:var(--card);border:1px solid var(--line)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;font-family:var(--font);margin-bottom:10px;align-items:center}
+select,textarea,#q,#gate input,#plist input[type=password],#plist input:not([type]),#plist input[data-m],.pf2 input[type=text],.pf2 input:not([type]),.pf2 input[type=password],.pf2 select{font:inherit;font-family:var(--font);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px}
+.send{display:flex;gap:8px}
+textarea{flex:1;resize:none;height:46px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.chips button.on{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
+.chips button{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:99px;padding:5px 11px;font:.85rem var(--font);cursor:pointer}
+.tint{border-left:6px solid var(--c);background:color-mix(in srgb,var(--c) 13%,var(--card))}
+button.tile{text-align:left;display:flex;flex-direction:column;gap:4px;border:1px solid var(--line);border-left:6px solid var(--c);color:var(--ink);border-radius:12px;padding:16px;font:1rem var(--font);cursor:pointer}
+button.tile span{color:var(--mut);font-size:.85rem}
+.tint button.btn,#qrun button.btn{background:color-mix(in srgb,var(--c) 76%,#000);color:#fff}
+.tint button.btn.alt,#qrun button.btn.alt{background:none;color:color-mix(in srgb,var(--c) 70%,var(--ink));border:1px solid var(--c)}
+h1,h2,h3{font-family:var(--font)}
+:root{--font:Rubik,system-ui,sans-serif}
+.sw{float:right;position:relative;width:58px;height:30px;cursor:pointer;margin-top:6px}
+.sw input{position:absolute;opacity:0;width:0;height:0}
+.sw .knob{position:absolute;inset:0;border-radius:99px;background:linear-gradient(135deg,#ffd76a,#ffa94d);box-shadow:inset 0 1px 3px rgba(0,0,0,.2);transition:background .5s ease}
+.sw .knob::before{content:"☀";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;box-shadow:0 1px 4px rgba(0,0,0,.3);transition:transform .4s cubic-bezier(.3,1.5,.5,1)}
+.sw input:checked+.knob{background:linear-gradient(135deg,#46568f,#1f2540)}
+.sw input:checked+.knob::before{content:"🌙";transform:translateX(28px)}
+.sw input:focus-visible+.knob{outline:2px solid var(--acc);outline-offset:2px}
+body,.card,.opt,.msg,input,textarea,select,.tile,nav button,.chips button{transition:background-color .4s ease,color .4s ease,border-color .4s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes msgIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes pulse{0%{transform:scale(1)}40%{transform:scale(1.03)}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+header{animation:fadeUp .6s ease backwards}
+section{animation:fadeUp .45s ease backwards}
+.grid>*{animation:pop .4s ease backwards}
+.grid>:nth-child(n+2){animation-delay:.04s}.grid>:nth-child(n+4){animation-delay:.08s}.grid>:nth-child(n+7){animation-delay:.12s}.grid>:nth-child(n+10){animation-delay:.16s}
+.msg{animation:msgIn .3s ease backwards}
+.opt.ok{animation:pulse .5s ease}.opt.bad{animation:shake .4s ease}
+.card,.tile{transition:transform .2s ease,box-shadow .2s ease,background-color .4s ease,border-color .4s ease}
+.grid>.card:hover,.tile:hover{transform:translateY(-3px);box-shadow:0 10px 22px rgba(40,70,140,.14)}
+button.btn{transition:transform .15s ease,filter .2s ease}
+button.btn:hover:not(:disabled){filter:brightness(1.08);transform:translateY(-1px)}
+button.btn:active:not(:disabled){transform:scale(.97)}
+.opt{transition:transform .15s ease,border-color .2s ease,background-color .3s ease}.opt:hover{transform:translateX(3px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+nav{position:relative}
+nav button.on{border-color:transparent}
+#ind{position:absolute;bottom:-1px;height:3px;width:0;background:var(--acc);border-radius:3px;transition:left .4s cubic-bezier(.3,1.3,.5,1),width .4s ease}
+@keyframes slideIn{from{opacity:0;transform:translateX(var(--dx,40px))}to{opacity:1;transform:none}}
+section{animation:slideIn .5s cubic-bezier(.2,.8,.2,1) backwards}
+section>*{animation:fadeUp .55s ease backwards}
+section>:nth-child(2){animation-delay:.06s}section>:nth-child(3){animation-delay:.12s}section>:nth-child(4){animation-delay:.18s}section>:nth-child(n+5){animation-delay:.24s}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.brand{display:flex;gap:14px;align-items:center}
+.brand svg{flex:none;filter:drop-shadow(0 4px 8px rgba(58,111,224,.35));animation:float 4s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-3px) rotate(-4deg)}}
+.setwrap{position:relative;flex:none}
+.gear{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:20px;line-height:1;cursor:pointer;transition:transform .5s ease,background-color .4s ease}
+.gear:hover{transform:rotate(70deg)}
+.spanel{position:absolute;right:0;top:52px;z-index:20;width:260px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:0 12px 30px rgba(30,50,100,.18);animation:pop .25s ease backwards}
+.spanel h3{margin:0 0 6px;font-size:1.05rem}
+.srow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:12px 0 0;font-family:var(--font)}
+.srow .sw{float:none;margin:0;flex:none}
+.folder{margin-bottom:12px;padding:12px 16px;border:1px solid var(--line);border-left-width:6px;border-radius:12px}
+.folder summary{display:flex;justify-content:space-between;gap:10px;cursor:pointer;font-weight:700;list-style:none;padding:4px 0}
+.folder summary::-webkit-details-marker{display:none}
+.frow{display:grid;grid-template-columns:1fr auto;gap:8px 12px;padding:10px 0;border-top:1px solid var(--line);align-items:center}
+.bar5{grid-column:1/-1;height:6px;border-radius:6px;background:var(--line);overflow:hidden}
+.bar5 i{display:block;height:100%;background:var(--c);border-radius:6px;transition:width .6s ease}
+details[open]>.frow{animation:fadeUp .3s ease backwards}
+.ico{display:inline-flex;width:36px;height:36px;border-radius:12px;align-items:center;justify-content:center;flex:none;box-shadow:0 3px 8px rgba(0,0,0,.15)}
+.ico svg{width:22px;height:22px}
+.hero{position:relative;overflow:hidden;border-radius:18px;padding:22px 24px;margin-bottom:14px;color:#fff;background:linear-gradient(120deg,#3f7be0,#7b5bd6 60%,#d9578f)}
+.hero h2{margin:0 0 4px;font-size:1.4rem;color:#fff}.hero p{margin:0;opacity:.92;font-family:var(--font)}
+.hero i{position:absolute;font-style:normal;font-weight:700;opacity:.18;animation:float 5s ease-in-out infinite}
+.sk{height:14px;border-radius:7px;margin:12px 0;background:linear-gradient(90deg,var(--line),var(--card),var(--line));background-size:200% 100%;animation:shimmer 1.2s linear infinite}
+@keyframes shimmer{to{background-position:-200% 0}}
+.rm{position:fixed;inset:0;z-index:50;background:rgba(20,25,50,.45);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:16px;animation:fadeUp .25s ease backwards}
+.rm.hide{display:none}
+.rbox{position:relative;background:var(--card);border-radius:20px;max-width:660px;width:100%;max-height:88vh;overflow:auto;padding:24px;border-top:6px solid var(--c);box-shadow:0 20px 50px rgba(20,30,70,.35);animation:pop .3s ease backwards}
+.rbox .x{position:absolute;right:12px;top:10px;width:34px;height:34px;border-radius:50%;border:0;background:var(--line);color:var(--ink);cursor:pointer;font-size:15px}
+.sbox{background:color-mix(in srgb,var(--c) 14%,var(--card));border:1px solid color-mix(in srgb,var(--c) 45%,var(--line));border-radius:12px;padding:10px 14px;text-align:center;font-weight:600}
+.sbox.big{font-size:1.1rem}
+.sbox.res{background:color-mix(in srgb,var(--c) 78%,#000);color:#fff;font-size:1.3rem;font-weight:800;border-color:transparent;padding:8px 26px}
+.fl{display:flex;flex-direction:column;align-items:center;gap:8px}
+.brs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;width:100%}
+.br{display:flex;flex-direction:column;align-items:center;gap:8px}
+.arw{color:var(--c);font-size:1.5rem;line-height:1;font-weight:700}
+.ex2{font-style:italic;color:var(--mut)}
+.stp{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center}
+.cls{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.cl{border-radius:14px;padding:14px;background:color-mix(in srgb,var(--c) 11%,var(--card));border:1px solid color-mix(in srgb,var(--c) 40%,var(--line))}
+.cl .ch{font-weight:800;font-size:1.05rem;color:color-mix(in srgb,var(--c) 75%,var(--ink))}
+.cl .cq{margin:6px 0;font-size:.95rem}.cl .cx{font-style:italic;color:var(--mut)}
+.tb{display:grid;gap:6px}
+.tr{display:grid;grid-template-columns:140px 1fr auto;gap:10px;align-items:center;padding:9px 12px;border-radius:10px;background:color-mix(in srgb,var(--c) 10%,var(--card))}
+.tr b{color:color-mix(in srgb,var(--c) 75%,var(--ink))}.tr i{color:var(--mut)}
+.note{margin:14px 0 0;padding:10px 14px;border-radius:10px;border-left:4px solid var(--c);background:color-mix(in srgb,var(--c) 8%,var(--card))}
+.rbox .sbox,.rbox .cl,.rbox .tr{animation:pop .4s ease backwards}
+.rbox .cl:nth-child(2),.rbox .tr:nth-child(2n){animation-delay:.07s}.rbox .cl:nth-child(3),.rbox .tr:nth-child(3n){animation-delay:.14s}
+.rbox button.btn{background:color-mix(in srgb,var(--c) 76%,#000);color:#fff}
+.rbox button.btn.alt{background:none;color:color-mix(in srgb,var(--c) 70%,var(--ink));border:1px solid var(--c)}
+@media(max-width:520px){.tr{grid-template-columns:1fr}}
+.card p.gb{color:color-mix(in srgb,var(--c) 75%,var(--ink));font-size:.8rem;font-weight:700;margin:0 0 6px}
+.rbox{max-width:880px;padding:32px}
+.rbox h3{font-size:1.55rem}
+.sbox{font-size:1.15rem;padding:14px 18px;border-radius:14px}
+.sbox.big{font-size:1.35rem}
+.sbox.res{font-size:2rem;padding:10px 36px}
+.sbox.st{display:flex;align-items:center;gap:10px;flex:1 1 170px;text-align:left}
+.num{flex:none;width:32px;height:32px;border-radius:50%;background:color-mix(in srgb,var(--c) 76%,#000);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:1rem}
+.stp{gap:14px}.arw{font-size:2rem}
+.ex2{font-size:1.15rem}
+.cls{grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+.cl{padding:20px;border-radius:16px}.cl .ch{font-size:1.3rem}.cl .cq{font-size:1.1rem;margin:10px 0}.cl .cx{font-size:1.1rem}
+.tr{font-size:1.1rem;padding:13px 16px;grid-template-columns:180px 1fr auto}
+.note{font-size:1.1rem;padding:14px 18px}
+@media(max-width:600px){.tr{grid-template-columns:1fr}.rbox{padding:22px}}
+.stats{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 14px;font-family:var(--font)}
+.stat{padding:6px 12px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-weight:700;font-size:.95rem;transition:transform .3s}
+.stat.pulse{animation:pulse .6s ease}
+.lvl{flex:1;min-width:80px;height:10px;border-radius:10px;background:var(--line);overflow:hidden}
+.lvl i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffb02e,#e0436b);border-radius:10px;transition:width .6s cubic-bezier(.3,1.3,.5,1)}
+.pbar{height:10px;border-radius:10px;background:var(--line);overflow:hidden;margin-bottom:10px}
+.pbar i{display:block;height:100%;width:0;background:var(--c);border-radius:10px;transition:width .5s ease}
+.fb{margin-top:12px;padding:12px 14px;border-radius:12px;font-weight:600;animation:pop .3s ease backwards}
+.fb.ok{background:color-mix(in srgb,var(--ok) 18%,var(--card));border:1px solid var(--ok)}
+.fb.bad{background:color-mix(in srgb,var(--bad) 14%,var(--card));border:1px solid var(--bad)}
+.bline,.bbank{display:flex;flex-wrap:wrap;gap:8px;padding:12px;border-radius:12px;min-height:56px;align-items:center}
+.bline{border:2px dashed var(--line);margin-bottom:10px}
+.wchip{padding:8px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 1rem var(--font);cursor:pointer;box-shadow:0 3px 0 var(--line);transition:transform .15s}
+.wchip:hover{transform:translateY(-2px)}.wchip.on{background:var(--acc2);border-color:var(--acc)}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pitem{display:block;width:100%;margin:6px 0;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 1rem var(--font);cursor:pointer;box-shadow:0 3px 0 var(--line);transition:transform .15s,background-color .3s}
+.pitem:hover:not(:disabled){transform:translateY(-2px)}
+.pitem.sel{border-color:var(--acc);background:var(--acc2)}
+.pitem.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,var(--card));opacity:.75}
+.pitem.bad{animation:shake .4s ease;border-color:var(--bad)}
+.cf{position:fixed;inset:0;pointer-events:none;z-index:100;overflow:hidden}
+.cf i{position:absolute;top:-16px;width:9px;height:15px;border-radius:2px;animation:fall 2s ease-in forwards}
+@keyframes fall{to{transform:translateY(108vh) rotate(720deg)}}
+.foot{text-align:center;color:var(--mut);margin-top:36px;padding-top:16px;border-top:1px solid var(--line);font-size:.95rem;font-family:var(--font)}
+.lbar{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 10px}
+.wod{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-bottom:12px;padding:12px 16px;border-left:6px solid #ffb02e}
+.wlab{font-weight:800;color:#d88e10}.wword{font-size:1.25rem}
+.blobs{position:fixed;inset:0;overflow:hidden;z-index:-1;pointer-events:none}
+.blobs i{position:absolute;width:42vmax;height:42vmax;border-radius:50%;filter:blur(70px);opacity:.3;animation:drift 22s ease-in-out infinite alternate}
+.blobs i:nth-child(1){background:#3f7be0;left:-10vmax;top:-10vmax}
+.blobs i:nth-child(2){background:#d9578f;right:-12vmax;top:20vh;animation-delay:-8s}
+.blobs i:nth-child(3){background:#2fa36b;left:20vw;bottom:-18vmax;animation-delay:-14s}
+:root[data-theme="dark"] .blobs i{opacity:.16}
+@keyframes drift{to{transform:translate(8vmax,6vmax) scale(1.15)}}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent 30%,rgba(255,255,255,.28) 50%,transparent 70%);transform:translateX(-100%);animation:shine 5s ease-in-out infinite;pointer-events:none}
+@keyframes shine{60%,100%{transform:translateX(100%)}}
+button.btn{position:relative;overflow:hidden}
+.rip{position:absolute;border-radius:50%;background:rgba(255,255,255,.45);transform:scale(0);animation:rip .65s ease-out;pointer-events:none}
+@keyframes rip{to{transform:scale(4);opacity:0}}
+.toast{position:fixed;left:50%;top:84px;background:var(--acc);color:var(--onacc);padding:8px 18px;border-radius:99px;font-weight:800;z-index:101;box-shadow:0 8px 20px rgba(0,0,0,.2);animation:toastUp 1.5s ease forwards}
+@keyframes toastUp{0%{opacity:0;transform:translate(-50%,10px)}15%{opacity:1;transform:translate(-50%,0)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-28px)}}
+@keyframes wiggle{25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}
+.card:hover .ico{animation:wiggle .5s ease}
+nav button:hover{transform:translateY(-2px)}
+nav button{transition:transform .2s ease,color .3s ease}
+.prov{border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0;transition:border-color .3s,background-color .3s}
+.prov.act{border-color:var(--acc);background:var(--acc2)}
+.prow{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.pf{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.pf input{flex:1 1 180px}
+.pg{margin:16px 0 4px}
+.addp summary{cursor:pointer;font-weight:700;margin-top:12px}
+.pf2{display:grid;gap:8px;margin-top:8px}
+.guide{margin:8px 0;padding-left:22px}.guide li{margin:6px 0}
+</style>
+</head>
+<body>
+<div class="blobs"><i></i><i></i><i></i></div>
+<div id="gate" style="position:fixed;inset:0;z-index:99;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto"><div class="card" style="width:100%;max-width:380px;display:flex;flex-direction:column;gap:10px"><h3>Русский с ИИ</h3><p id="gmsg" style="margin:0;font-family:var(--font)">Загрузка…</p><input id="em" type="email" placeholder="Почта" autocomplete="email"><input id="pw" type="password" placeholder="Пароль (от 6 символов)" autocomplete="current-password"><button class="btn" id="bin">Войти</button><button class="btn alt" id="bup">Создать аккаунт</button><input id="cd" class="hide" inputmode="numeric" maxlength="10" placeholder="Код из письма" autocomplete="one-time-code"><button class="btn hide" id="bcd">Подтвердить почту</button><button class="btn alt hide" id="bre">Отправить код ещё раз</button><p class="meta" style="margin:0">Аккаунт и прогресс хранятся в облаке (Supabase). Ключи ИИ остаются только в этом браузере.</p></div></div>
+<div class="wrap">
+<header>
+  <div class="brand"><svg width="54" height="54" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lgB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14b8a6"/><stop offset="1" stop-color="#4f46e5"/></linearGradient></defs><rect width="64" height="64" rx="18" fill="url(#lgB)"/><circle cx="32" cy="32" r="22" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="2"/><text x="32" y="42" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="27" font-weight="800" letter-spacing="-1" fill="#fff">КМ</text><path d="M52 6l1.8 4.2L58 12l-4.2 1.8L52 18l-1.8-4.2L46 12l4.2-1.8z" fill="#ffd76a"/></svg><div><h1>Русский <span>с ИИ</span></h1><p>Короткие темы, тесты и репетитор, который объясняет и исправляет ошибки.</p></div></div>
+  <div class="setwrap">
+    <button class="gear" id="gear" aria-label="Настройки" aria-expanded="false">⚙</button>
+    <div class="spanel hide" id="spanel">
+      <h3>Настройки</h3>
+      <div class="srow"><span>Тёмная тема</span><label class="sw" title="Светлая / тёмная тема"><input type="checkbox" id="thm" aria-label="Тёмная тема"><span class="knob"></span></label></div>
+      <div class="srow"><span>Шрифт</span><select id="fsel" title="Шрифт"></select></div>
+      <div class="srow"><span>Звуки</span><input type="checkbox" id="snd" aria-label="Звуки"></div>
+      <div class="srow"><span>Аккаунт</span><button class="btn alt" id="out">Выйти</button></div>
+    </div>
+  </div>
+</header>
+<div class="stats" id="stats"><span class="stat" id="stk">🔥 0</span><span class="stat" id="sxp">⭐ 0 XP · ур. 1</span><div class="lvl"><i id="lvb"></i></div><span class="stat" id="sgl">🎯 0/50</span></div>
+<nav>
+  <span id="ind"></span>
+  <button data-t="lessons" class="on">Темы</button>
+  <button data-t="quiz">Тест</button>
+  <button data-t="prac">Практика</button>
+  <button data-t="chat">Репетитор</button>
+  <button data-t="hw">Рукопись</button>
+  <button data-t="prof">Профиль</button>
+</nav>
+
+<section id="lessons">
+  <div class="hero"><i style="right:20px;top:-8px;font-size:90px">Ж</i><i style="right:120px;top:24px;font-size:58px;animation-delay:-1.5s">Ы</i><i style="right:200px;top:-6px;font-size:74px;animation-delay:-3s">Щ</i><h2>Учим русский шаг за шагом</h2><p>Выберите тему, пройдите тест и закрепите правило на практике.</p></div>
+  <div class="wod card" id="wod"><span class="wlab">☀ Слово дня</span><b class="wword" id="wword"></b><span class="meta" id="wtip"></span><button class="btn alt" id="wsay" aria-label="Послушать">🔊</button></div>
+  <div class="chips" id="gchips"></div>
+  <div class="lbar"><select id="sortsel" aria-label="Сортировка"><option value="g">Сортировка: по классу</option><option value="az">По алфавиту А → Я</option><option value="za">По алфавиту Я → А</option><option value="d1">Сложность: от лёгких</option><option value="d3">Сложность: от сложных</option></select><select id="dfil" aria-label="Сложность"><option value="0">Любая сложность</option><option value="1">★ Лёгкие</option><option value="2">★★ Средние</option><option value="3">★★★ Сложные</option></select></div>
+  <input id="q" placeholder="Поиск по темам…" style="width:100%;margin-bottom:10px">
+  <div class="chips" id="lcats"></div>
+  <p class="meta" id="lcount"></p>
+  <div class="grid" id="lgrid"></div>
+</section>
+
+<section id="quiz" class="hide">
+  <div id="qpick"><p class="meta">Тесты подобраны для: <b id="qgr"></b>. Класс выбирается во вкладке «Темы».</p><p class="meta">Выберите тему теста. Тест по любой теме: кнопка «Тест» на карточке во вкладке «Темы».</p><p class="meta" id="qnote"></p><div class="grid" id="qtiles"></div></div>
+  <div id="qrun" class="card hide" style="border-left:6px solid var(--c)">
+    <div class="pbar"><i id="qpb"></i></div><div class="meta" id="qmeta"></div><div class="q" id="qtext"></div><div id="qopts"></div><div class="meta" id="qexp" style="margin-top:8px"></div>
+    <p style="margin:12px 0 0"><button class="btn" id="qnext" disabled>Дальше</button> <button class="btn alt" id="qback">К выбору темы</button></p>
+  </div>
+</section>
+
+<section id="chat" class="hide">
+  <div class="bar">
+    <label>Уровень
+      <select id="lvl"><option>Начальный (A1–A2)</option><option selected>Средний (B1–B2)</option><option>Продвинутый (C1)</option></select>
+    </label>
+    <label>Объяснять на
+      <select id="elang"><option>русском</option><option>английском</option><option>русском и английском</option></select>
+    </label>
+    <button class="btn alt" id="reset">Новый диалог</button>
+  </div>
+  <div class="chips" id="chips"></div>
+  <div id="log"></div>
+  <div class="send">
+    <textarea id="inp" placeholder="Задайте вопрос или напишите предложение на проверку…"></textarea>
+    <button class="btn" id="go">Отправить</button>
+  </div>
+  <p class="meta" id="chatnote"></p>
+</section>
+
+<section id="prac" class="hide">
+  <div class="chips" id="pmodes"><button data-m="dict" class="on">✍ Диктант</button><button data-m="build">🧩 Собери предложение</button><button data-m="pairs">🔗 Найди пары</button><button data-m="listen">🎧 Послушай и выбери</button><button data-m="tts">🔊 Текст в речь</button><button data-m="twist">👅 Скороговорки</button></div>
+  <div id="m-dict"><div class="card">
+    <p class="meta" id="dmeta">Нажмите «Прослушать», затем напишите услышанное.</p>
+    <p><button class="btn" id="dplay">▶ Прослушать</button> <button class="btn alt" id="dslow">🐢 Медленно</button> <button class="btn alt" id="dnext">Другое предложение</button> <button class="btn alt" id="dai">Диктант от ИИ</button></p>
+    <textarea id="dtxt" placeholder="Напишите, что услышали…" style="width:100%;height:90px"></textarea>
+    <p><button class="btn" id="dchk">Проверить</button> <button class="btn alt" id="dshow">Показать текст</button></p>
+    <div id="dres"></div>
+  </div></div>
+  <div id="m-tts" class="hide"><div class="card">
+    <textarea id="ttxt" placeholder="Вставьте любой русский текст, и он будет озвучен…" style="width:100%;height:130px"></textarea>
+    <p class="meta"><label>Скорость <input type="range" id="trate" min="0.6" max="1.4" step="0.1" value="1"></label> <label>Голос <select id="tvoice"></select></label></p>
+    <p><button class="btn" id="tplay">▶ Озвучить</button> <button class="btn alt" id="tstop">⏹ Стоп</button></p>
+    <p class="meta" id="tnote"></p>
+  </div></div>
+  <div id="m-twist" class="hide"><div class="grid" id="twgrid"></div></div>
+  <div id="m-build" class="hide"><div class="card"><p class="meta" id="bmeta">Соберите предложение из слов: нажимайте слова по порядку.</p><div class="bline" id="bline"></div><div class="bbank" id="bbank"></div><p><button class="btn" id="bchk">Проверить</button> <button class="btn alt" id="bnext">Другое предложение</button></p><div id="bres"></div></div></div>
+  <div id="m-pairs" class="hide"><div class="card"><p class="meta" id="pmeta">Соедините пары.</p><div class="pgrid"><div id="pl"></div><div id="pr"></div></div><p><button class="btn alt" id="pnew">Новый раунд</button></p></div></div>
+  <div id="m-listen" class="hide"><div class="card"><p class="meta" id="lmeta"></p><p><button class="btn" id="lplay">🔊 Послушать ещё раз</button></p><div id="lopts"></div><div id="lres"></div></div></div>
+</section>
+
+<section id="hw" class="hide">
+  <p class="meta">Сфотографируйте рукописный текст или выберите фото тетради. ИИ распознает его и найдёт орфографические ошибки.</p>
+  <p><button class="btn" id="hcam">📷 Сфотографировать</button> <button class="btn alt" id="hgal">🖼 Выбрать фото</button> <button class="btn alt" id="cclr">Очистить</button></p>
+  <input type="file" id="phc" accept="image/*" capture="environment" class="hide"><input type="file" id="ph" accept="image/*" class="hide">
+  <img id="prev" class="hide" style="max-width:100%;border-radius:8px;border:1px solid var(--line)" alt="Фото рукописного текста">
+  <p><button class="btn" id="chw">Распознать и проверить</button></p>
+  <div id="hwout" class="card hide"><h3>Распознанный текст (можно исправить)</h3><textarea id="htxt" style="width:100%;height:110px"></textarea><p><button class="btn" id="hchk">Проверить ошибки</button> <button class="btn alt" id="hcopy">📋 Копировать текст</button></p><div id="hres"></div></div>
+  <p class="meta" id="hwnote"></p>
+</section>
+
+<section id="prof" class="hide"><div class="card" style="margin-bottom:12px"><h3>ИИ-провайдеры</h3><p>Выберите, какой ИИ использовать, и вставьте ключ. Ключи хранятся только в этом браузере, у каждого аккаунта свои. Если запрос не проходит, проверьте ключ, название модели и лимиты: некоторые сервисы блокируют запросы прямо из браузера.</p>
+<details class="addp" id="gguide"><summary>📘 Инструкция: подключить Gemini 3.1 Flash-Lite</summary>
+<ol class="guide"><li>Откройте <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color:var(--acc)">aistudio.google.com/apikey</a> и войдите в аккаунт Google.</li>
+<li>Нажмите «Create API key», выберите проект (или создайте новый) и скопируйте ключ. Он начинается с <b>AIza</b>.</li>
+<li>Нажмите «Выбрать Gemini 3.1 Flash-Lite» ниже: приложение включит Google Gemini и подставит модель <b>gemini-3.1-flash-lite</b>.</li>
+<li>Вставьте ключ в поле «ключ API» у Google Gemini и нажмите «Сохранить».</li>
+<li>Нажмите «Проверить подключение». Если всё верно, появится ответ модели.</li></ol>
+<p><button class="btn" id="gset">Выбрать Gemini 3.1 Flash-Lite</button> <button class="btn alt" id="gtest">Проверить подключение</button></p><p class="meta" id="gnote"></p>
+<p class="meta"><b>Если не работает.</b> 400 или 403: ключ скопирован не полностью, не подходит, либо доступ недоступен в вашем регионе. 404: неверное название модели, оно должно быть ровно gemini-3.1-flash-lite. 429: исчерпан лимит бесплатного уровня, подождите минуту или подключите оплату в Google AI Studio. Ключ хранится только в этом браузере и уходит только в Google.</p></details><div id="plist"></div><details class="addp"><summary>➕ Добавить свой API</summary><div class="pf2"><input id="cn" placeholder="Название, например DeepSeek"><input id="cu" placeholder="Адрес вида https://…/chat/completions (совместимый с OpenAI)"><input id="cm" placeholder="Модель"><input id="ck" type="password" placeholder="Ключ API (если нужен)"><select id="cf"><option value="0">💳 Платный</option><option value="1">🆓 Бесплатный</option></select><label class="meta"><input type="checkbox" id="cv"> умеет читать изображения</label><button class="btn" id="cadd">Добавить</button><p class="meta" id="cnote"></p></div></details></div><div id="pbox"></div></section>
+<footer class="foot">Сайт сделал Дворников Кирилл</footer>
+</div>
+
+<div class="rm hide" id="rmodal"><div class="rbox" id="rbox"></div></div>
+<script>
+const LS=localStorage,J=k=>{try{return JSON.parse(LS.getItem(k))||{}}catch(e){return{}}};
+const hash=async(p,s)=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s+p)))].map(x=>x.toString(16).padStart(2,"0")).join("");
+const MAP={invalid_credentials:"invalid-credential",email_not_confirmed:"unverified",user_already_exists:"email-already",weak_password:"weak-password",email_address_invalid:"invalid-email",validation_failed:"invalid-email",otp_expired:"bad-code",otp_invalid:"bad-code",over_email_send_rate_limit:"too-many",over_request_rate_limit:"too-many",over_sms_send_rate_limit:"too-many"};
+async function sb(path,o){o=o||{};const url=(window.SUPABASE_URL||"").replace(/\/$/,""),key=window.SUPABASE_KEY||"";if(!url||!key)throw{code:"noconfig"};
+  const rest=path.startsWith("/rest/"),h={"content-type":"application/json",apikey:key,authorization:"Bearer "+(o.token||key)};if(rest&&o.body)h.prefer="resolution=merge-duplicates,return=minimal";
+  let r;try{r=await fetch(url+path,{method:o.method||(o.body?"POST":"GET"),headers:h,body:o.body?JSON.stringify(o.body):undefined})}catch(e){throw{code:"server"}}
+  const t=await r.text();let j={};try{j=t?JSON.parse(t):{}}catch(e){}
+  if(!r.ok){const c=j.error_code||j.code||"";throw{code:MAP[c]||(r.status===429?"too-many":c||"server"),status:r.status}}
+  return j}
+const SES=()=>{try{return JSON.parse(LS.getItem("sb")||"null")}catch(e){return null}};
+function setSes(j){const s={access:j.access_token,refresh:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000-60000,email:j.user.email,uid:j.user.id};LS.setItem("sb",JSON.stringify(s));LS.setItem("cur",s.email);return s}
+async function tok(){let s=SES();if(!s)throw{code:"unauthorized"};if(Date.now()>s.exp)s=setSes(await sb("/auth/v1/token?grant_type=refresh_token",{body:{refresh_token:s.refresh}}));return s}
+async function pull(){const s=await tok(),r=await sb("/rest/v1/progress?select=data&user_id=eq."+s.uid,{token:s.access});try{LS.setItem("prof_"+s.email,JSON.stringify((r[0]&&r[0].data)||{}))}catch(e){}}
+async function fin(j){setSes(j);await pull();emit()}
+let pushT=0;
+let ucb=null,PR=null;const emit=()=>ucb&&ucb(LS.getItem("cur")?{uid:LS.getItem("cur")}:null);
+const PROVS=[
+ {id:"gemini",n:"Google Gemini",free:1,url:"https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",model:"gemini-3.1-flash-lite",link:"https://aistudio.google.com/apikey",vision:1,note:"рекомендуем: быстрый, бесплатный уровень с лимитами"},
+ {id:"groq",n:"Groq",free:1,url:"https://api.groq.com/openai/v1/chat/completions",model:"llama-3.3-70b-versatile",link:"https://console.groq.com/keys",vision:0,note:"бесплатный уровень, очень быстрый"},
+ {id:"openrouter",n:"OpenRouter (бесплатные модели)",free:1,url:"https://openrouter.ai/api/v1/chat/completions",model:"meta-llama/llama-3.3-70b-instruct:free",link:"https://openrouter.ai/keys",vision:0,note:"модели с пометкой :free"},
+ {id:"mistral",n:"Mistral",free:1,url:"https://api.mistral.ai/v1/chat/completions",model:"mistral-small-latest",link:"https://console.mistral.ai/api-keys",vision:0,note:"бесплатный уровень для экспериментов"},
+ {id:"ollama",n:"Ollama (на вашем компьютере)",free:1,url:"http://localhost:11434/v1/chat/completions",model:"llama3.2",nokey:1,vision:0,note:"локально, без ключа; нужен запущенный Ollama"},
+ {id:"anthropic",n:"Anthropic Claude",free:0,type:"anthropic",url:"https://api.anthropic.com/v1/messages",model:"claude-sonnet-5-5",link:"https://console.anthropic.com/settings/keys",vision:1,note:"платный, лучшее качество"},
+ {id:"openai",n:"OpenAI",free:0,url:"https://api.openai.com/v1/chat/completions",model:"gpt-4o-mini",link:"https://platform.openai.com/api-keys",vision:1,note:"платный"}
+];
+function prLoad(u){const d=J("pr_"+u);d.keys=d.keys||{};d.models=d.models||{};d.custom=d.custom||[];if(!d.active)d.active="anthropic";const old=LS.getItem("key_"+u);if(old&&!d.keys.anthropic)d.keys.anthropic=old;if(/^gemini-(2\.0|1\.5)/.test(d.models.gemini||""))delete d.models.gemini;return d}
+function prSave(){const u=LS.getItem("cur");if(u&&PR)LS.setItem("pr_"+u,JSON.stringify(PR))}
+const allProvs=()=>[...PROVS,...(PR?PR.custom:[]).map(c=>({...c,type:"openai",custom:1}))];
+const activeProv=()=>allProvs().find(p=>p.id===(PR&&PR.active))||PROVS[5];
+function hasKey(){if(!PR)return false;const p=activeProv();return !!(p.nokey||PR.keys[p.id])}
+window.APP={
+  onUser:async f=>{ucb=f;if(!SES())LS.removeItem("cur");else{try{const s=await tok();LS.setItem("cur",s.email);await pull()}catch(e){if(e.code!=="server"&&e.code!=="noconfig"){LS.removeItem("sb");LS.removeItem("cur")}}}emit()},
+  loadAll:u=>J("prof_"+u),
+  signUp:async(e,p)=>{const j=await sb("/auth/v1/signup",{body:{email:e,password:p}});if(j.identities&&j.identities.length===0)throw{code:"email-already"};if(j.access_token)await fin(j)},
+  signIn:async(e,p)=>fin(await sb("/auth/v1/token?grant_type=password",{body:{email:e,password:p}})),
+  verify:async(e,c)=>{let j;try{j=await sb("/auth/v1/verify",{body:{type:"email",email:e,token:c}})}catch(x){if(x.code!=="bad-code")throw x;j=await sb("/auth/v1/verify",{body:{type:"signup",email:e,token:c}})}await fin(j)},
+  resend:e=>sb("/auth/v1/resend",{body:{type:"signup",email:e}}),
+  push:d=>{clearTimeout(pushT);pushT=setTimeout(async()=>{try{const s=await tok();await sb("/rest/v1/progress?on_conflict=user_id",{token:s.access,body:{user_id:s.uid,data:d,updated_at:new Date().toISOString()}})}catch(e){}},800)},
+  out:async()=>{try{const s=SES();if(s)await sb("/auth/v1/logout",{method:"POST",token:s.access,body:{}})}catch(e){}LS.removeItem("sb");LS.removeItem("cur");emit()},
+  ai:async d=>{
+    const p=activeProv(),key=PR.keys[p.id]||"",model=PR.models[p.id]||p.model;
+    if(!p.nokey&&!key)throw{code:"nokey"};
+    if(d.image&&!p.vision)throw{code:"novision"};
+    if(p.type==="anthropic"){
+      const messages=d.image?[{role:"user",content:[{type:"image",source:{type:"base64",media_type:d.image.type,data:d.image.data}},{type:"text",text:d.prompt}]}]:d.messages;
+      const r=await fetch(p.url,{method:"POST",headers:{"content-type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},body:JSON.stringify({model,max_tokens:2500,messages,...(d.image?{temperature:0}:{})})});
+      if(!r.ok)throw{code:"api",status:r.status};const j=await r.json();return j.content.filter(b=>b.type==="text").map(b=>b.text).join("")}
+    const msgs=d.image?[{role:"user",content:[{type:"image_url",image_url:{url:"data:"+d.image.type+";base64,"+d.image.data}},{type:"text",text:d.prompt}]}]:d.messages;
+    const h={"content-type":"application/json"};if(key)h.authorization="Bearer "+key;
+    const r=await fetch(p.url,{method:"POST",headers:h,body:JSON.stringify({model,messages:msgs,max_tokens:2500,...(d.image?{temperature:0}:{})})});
+    if(!r.ok)throw{code:"api",status:r.status};const j=await r.json();return(j.choices&&j.choices[0]&&j.choices[0].message.content)||""}
+};
+</script>
+<script>
+const COL={"Фонетика":"#3f7be0","Орфография":"#e0573f","Грамматика":"#2fa36b","Пунктуация":"#8a5fd6","Лексика":"#d88e10","Речь":"#1fa3a3","Диалоги":"#d9578f"};
+const ICO={"Фонетика":'<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/>',"Орфография":'<path d="M4 20l1.2-5L16.5 3.7l3.8 3.8L9 18.8zM14 6l4 4"/>',"Грамматика":'<path d="M3 6c3-1.2 6-1 9 1 3-2 6-2.2 9-1v13c-3-1.2-6-1-9 1-3-2-6-2.2-9-1z"/><path d="M12 7v13"/>',"Пунктуация":'<path d="M7 10a3 3 0 1 1 3 3c0 3-1.5 4.5-3.5 5M15 10a3 3 0 1 1 3 3c0 3-1.5 4.5-3.5 5"/>',"Лексика":'<path d="M4 19L9 5l5 14M6 14h6"/><path d="M17 8h4M17 12h4M17 16h4"/>',"Речь":'<path d="M4 5h16v11h-9l-5 4v-4H4z"/>',"Диалоги":'<path d="M3 4h12v8H8l-3 3v-3H3zM11 15h6l3 3v-3h1v-6h-2"/>'};
+const icon=c=>ICO[c]?`<span class="ico" style="background:${COL[c]}"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICO[c]}</svg></span>`:"";
+const SCH={
+"-тся и -ться":{t:"flow",q:"Задайте вопрос к глаголу",a:[["Что делает? (3-е лицо)","-ТСЯ","он учится"],["Что делать? (начальная форма)","-ТЬСЯ","учиться"]],n:"Проверка: замените глагол на «делает» или «делать»."},
+"Безударные гласные в корне":{t:"steps",s:["Безударная гласная","Измените слово","Гласная под ударением","Пишем ту же букву"],n:"горы́ → гора́ → пишем «о»"},
+"Жи–ши, ча–ща, чу–щу":{t:"cols",c:[["ЖИ · ШИ","пишем И, а не Ы","жизнь, широкий"],["ЧА · ЩА","пишем А, а не Я","чаща, щавель"],["ЧУ · ЩУ","пишем У, а не Ю","чудо, щука"]]},
+"Н и НН в прилагательных":{t:"cols",c:[["Одна Н","суффиксы -ан-, -ян-, -ен-","кожаный, серебряный, ветреный"],["НН","основа на -н + суффикс -н-","длинный, песенный"],["Исключения","нн, хотя суффикс -ян-","стеклянный, оловянный, деревянный"]]},
+"НЕ с глаголами":{t:"flow",q:"Есть ли такой глагол без «не»?",a:[["Нет, без «не» не употребляется","слитно","ненавидеть, недоумевать"],["Да, существует","раздельно","не знать, не любить"]]},
+"Приставки на З и С":{t:"flow",q:"Какая буква идёт после приставки?",a:[["Глухая согласная","С","рассказ, распилить"],["Звонкая согласная или гласная","З","разбить, развязать"]]},
+"Суффиксы глаголов":{t:"cols",c:[["-ОВА- / -ЕВА-","в 1-м лице -ую, -юю","рисовать → рисую"],["-ЫВА- / -ИВА-","в 1-м лице сохраняется","показывать → показываю"]]},
+"Падежи":{t:"table",r:[["Именительный","кто? что?","книга"],["Родительный","кого? чего?","нет книги"],["Дательный","кому? чему?","рад книге"],["Винительный","кого? что?","читаю книгу"],["Творительный","кем? чем?","доволен книгой"],["Предложный","о ком? о чём?","о книге"]]},
+"Склонения существительных":{t:"cols",c:[["I склонение","жен. и муж. род на -а, -я","земля, папа"],["II склонение","муж. род с нулём и ср. род на -о, -е","стол, окно"],["III склонение","жен. род на мягкий знак","ночь, дочь"]]},
+"Времена глагола":{t:"cols",c:[["Прошедшее","что делал?","читал"],["Настоящее","что делает?","читаю"],["Будущее","что будет делать?","буду читать"]]},
+"Спряжение глаголов":{t:"cols",c:[["I спряжение","-ешь, -ет, -ем, -ете, -ут/-ют","пишешь, читаешь"],["II спряжение","-ишь, -ит, -им, -ите, -ат/-ят","говоришь, строишь"],["Исключения (II)","гнать, держать, дышать, слышать, видеть, обидеть, терпеть, вертеть, ненавидеть, зависеть","и глаголы на -ить"]]},
+"Вид глагола":{t:"cols",c:[["Несовершенный","что делать? Процесс","читать, писать"],["Совершенный","что сделать? Результат","прочитать, написать"]]},
+"Глаголы движения":{t:"cols",c:[["Однонаправленные","идти, ехать, лететь. Сейчас, в одну сторону","Я иду домой."],["Многонаправленные","ходить, ездить, летать. Привычка, туда-обратно","Я хожу в школу."]]},
+"Причастие":{t:"cols",c:[["Причастие","признак по действию: какой?","читающий, прочитанный"],["Деепричастие","добавочное действие: что делая?","читая, прочитав"]]},
+"Деепричастие":{t:"table",r:[["В начале","Улыбаясь, он вошёл.",""],["В середине","Он, улыбаясь, вошёл.",""],["В конце","Он вошёл, улыбаясь.",""]],n:"Деепричастный оборот всегда выделяется запятыми."},
+"Степени сравнения":{t:"steps",s:["красивый","красивее (сравнительная)","самый красивый (превосходная)"]},
+"Однородные члены":{t:"table",r:[["Перечисление","Х, Х и Х","хлеб, молоко и сыр"],["Противопоставление","Х, но Х","маленький, но удалённый"],["Одиночный «и»","Х и Х","без запятой"]]},
+"Обращения":{t:"table",r:[["В начале","Маша, иди сюда!",""],["В середине","Иди, Маша, сюда!",""],["В конце","Иди сюда, Маша!",""]],n:"Обращение выделяется запятыми."},
+"Вводные слова":{t:"table",r:[["В начале","К сожалению, поезд опоздал.",""],["В середине","Поезд, к сожалению, опоздал.",""],["В конце","Поезд опоздал, к сожалению.",""]]},
+"Сложносочинённое предложение":{t:"steps",s:["Часть 1",", и / но / а","Часть 2"],n:"Он пришёл, и мы начали."},
+"Прямая речь и диалог":{t:"table",r:[["А: «П».","Он сказал: «Пойдём».",""],["«П», — а.","«Пойдём», — сказал он.",""]],n:"А — слова автора, П — прямая речь."},
+"Алфавит и звуки":{t:"cols",c:[["Гласные","10 букв: а о у э ы я ё ю е и","6 гласных звуков"],["Согласные","21 буква","звонкие и глухие"],["Ь и Ъ","звуков не обозначают","семья, объезд"]]}
+};
+Object.assign(SCH,{
+"Ударение":{t:"cols",c:[["Подвижное","меняет место в разных формах","рукА — рУки"],["Смыслоразличительное","меняет значение слова","зАмок — замОк"],["Как проверить","словарь или орфоэпический справочник","звонИт, красИвее"]]},
+"Твёрдые и мягкие согласные":{t:"cols",c:[["Твёрдые","перед а, о, у, э, ы","мал, том"],["Мягкие","перед я, ё, ю, е, и или Ь","мял, томь"],["Всегда твёрдые","ж, ш, ц","жизнь, цирк"],["Всегда мягкие","й, ч, щ","чай, щука"]]},
+"Звонкие и глухие согласные":{t:"table",r:[["б — п","звонкая — глухая","бар — пар"],["в — ф","звонкая — глухая","вата — фата"],["г — к","звонкая — глухая","гол — кол"],["д — т","звонкая — глухая","дом — том"],["ж — ш","звонкая — глухая","жар — шар"],["з — с","звонкая — глухая","зал — сал"]],n:"На конце слова звонкие звучат как глухие: луг [лук]."},
+"Редукция гласных":{t:"steps",s:["Безударный слог","Гласная звучит слабее","Пишем по проверке"],n:"вода [вада] — проверяем: воды́."},
+"Слог и перенос слов":{t:"steps",s:["Считаем гласные","Слогов столько же","Переносим по слогам"],n:"ма-ма, пе-ре-нос. Одну букву не переносим и не оставляем."},
+"Парные согласные на конце слова":{t:"steps",s:["Слово оканчивается на парную согласную","Измените слово","Слушаем согласную","Пишем эту букву"],n:"зуб ← зубы"},
+"Проверочные слова":{t:"steps",s:["Слово с сомнением","Измените слово","Гласная под ударением","Пишем ту же букву"],n:"гора ← горы"},
+"Непроизносимые согласные":{t:"steps",s:["Слово с сомнением","Измените или подберите родственное","Слышим согласную","Пишем её"],n:"честный ← честь"},
+"Двойные согласные":{t:"cols",c:[["В корне","нужно запомнить","касса, ссора"],["На стыке","приставка + корень","беззвучный, рассказ"],["В суффиксе","-енн-, -онн-","длинный, соломенный"]]},
+"Чередующиеся гласные в корне":{t:"table",r:[["раст — ращ — рос","перед ст, щ пишем А, иначе О","растение, росток"],["лаг — лож","перед Г — А, перед Ж — О","предлагать, предложить"],["кас — кос","с суффиксом -а- пишем А","касаться, коснуться"]]},
+"Ы и И после приставок":{t:"flow",q:"После приставки корень начинается на И",a:[["Приставка на согласную","Ы","сыграть, подыскать"],["Меж-, сверх-, пред-, контр-","И","предыстория, сверхинтересный"]]},
+"Разделительные Ь и Ъ":{t:"cols",c:[["Ъ","после приставки на согласную перед е, ё, ю, я","объявление, подъезд"],["Ь","внутри слова перед е, ё, ю, я, и","семья, вьюга"]]},
+"Мягкий знак после шипящих":{t:"cols",c:[["Пишем Ь","сущ. жен. рода, глаголы, наречия","ночь, читаешь, уж"],["Не пишем Ь","сущ. муж. рода, краткие прилагательные","нож, луч, горяч"]]},
+"Н и НН в причастиях":{t:"cols",c:[["НН","полные страдательные причастия","прочитанный, решённый"],["Н","краткие причастия","прочитан, решён"]]},
+"НЕ с существительными и прилагательными":{t:"flow",q:"Есть ли синоним или противопоставление с «а»?",a:[["Есть синоним или нет слова без «не»","слитно","неправда, неряха"],["Есть противопоставление с «а»","раздельно","не радость, а горе"]]},
+"НЕ и НИ":{t:"cols",c:[["НЕ","отрицание","не был, не знаю"],["НИ","усиление отрицания","ни разу, ни слова"]]},
+"Слитно, раздельно, через дефис":{t:"cols",c:[["Через дефис","по-русски, кто-то, из-за","частицы -то, -либо, -нибудь"],["Слитно","вовремя, потому","наречия и союзы"],["Раздельно","в течение, в конце","предлог + существительное"]]},
+"Окончания -ие, -ия, -ий":{t:"cols",c:[["Е, Я, Ю","именительный и винительный","здание, станцию"],["И","предложный, дательный, родительный","в здании, к станции"]]},
+"Сочетания чк, чн, нщ":{t:"cols",c:[["чк, чн","мягкий знак не пишем","точка, конечно"],["нщ, рщ","мягкий знак не пишем","каменщик, барабанщик"]]},
+"Роd и число существительных":{t:"cols",c:[]},
+"Род и число существительных":{t:"cols",c:[["Мужской","он, мой","стол"],["Женский","она, моя","книга"],["Средний","оно, моё","окно"]]},
+"Одушевлённые и неодушевлённые":{t:"flow",q:"Вопрос в винительном падеже",a:[["кого?","одушевлённое","вижу брата"],["что?","неодушевлённое","вижу стол"]]},
+"Прилагательные":{t:"cols",c:[["Какой?","признак предмета","красивый"],["Согласуется","в роде, числе и падеже","красивая книга"]]},
+"Числительные":{t:"cols",c:[["Количественные","сколько?","пять, десять"],["Порядковые","который по счёту?","пятый, десятый"]]},
+"Местоимения":{t:"cols",c:[["Личные","я, ты, он","Он идёт."],["Притяжательные","мой, твой, наш","мой дом"],["Указательные","этот, тот","этот стол"]]},
+"Наклонения глагола":{t:"cols",c:[["Изъявительное","было, есть, будет","читал, читаю"],["Условное","с частицей бы","читал бы"],["Повелительное","приказ или просьба","читай"]]},
+"Наречия":{t:"cols",c:[["Образа действия","как?","быстро"],["Места","где? куда?","здесь, туда"],["Времени","когда?","вчера"]]},
+"Предлоги":{t:"table",r:[["в","куда? где?","в школу, в школе"],["на","куда? где?","на стол, на столе"],["из","откуда?","из дома"],["с","откуда? с кем?","со стола, с другом"]]},
+"Союзы":{t:"cols",c:[["Сочинительные","и, а, но, или","лето и осень"],["Подчинительные","что, потому что, чтобы","Я знаю, что ты прав."]]},
+"Частицы":{t:"cols",c:[["Отрицательные","не, ни","не пришёл"],["Вопросительные","ли, разве","придёшь ли?"],["Усилительные","даже, же","даже ты"]]},
+"Безличные предложения":{t:"cols",c:[["Нет подлежащего","действие без деятеля","Темнеет."],["Состояние","мне, ему + слово","Мне холодно."]]},
+"Имя существительное":{t:"cols",c:[["Кто? Что?","называет предмет","стол, девочка"],["Меняется","по числам и падежам","стол — столы"]]},
+"Глагол: что делать?":{t:"steps",s:["Что делать?","бежать","Что делает?","бежит"]},
+"Личные местоимения":{t:"table",r:[["1 лицо","я, мы","Я читаю."],["2 лицо","ты, вы","Ты читаешь."],["3 лицо","он, она, оно, они","Он читает."]]},
+"Склонение прилагательных":{t:"steps",s:["Определите род и падеж существительного","Поставьте прилагательное в тот же род и падеж","Проверьте окончание"],n:"красивая книга — красивой книги"},
+"Неопределённая форма глагола":{t:"cols",c:[["Что делать?","несовершенный вид","читать"],["Что сделать?","совершенный вид","прочитать"],["Окончания","-ть, -ти, -чь","нести, беречь"]]},
+"Части речи":{t:"cols",c:[["Самостоятельные","существительное, прилагательное, числительное, местоимение, глагол, наречие","стол, красный"],["Служебные","предлог, союз, частица","в, и, не"],["Особая","междометие","ах!"]]},
+"Состав слова":{t:"steps",s:["Приставка","Корень","Суффикс","Окончание"],n:"под-вод-н-ый"},
+"Разряды существительных":{t:"cols",c:[["Собственные","имена и названия","Москва, Волга"],["Нарицательные","общие названия","город, река"]]},
+"Разряды прилагательных":{t:"cols",c:[["Качественные","степень признака","добрый, добрее"],["Относительные","признак по предмету","стеклянный"],["Притяжательные","чей?","мамин"]]},
+"Производные предлоги":{t:"cols",c:[["Наречные","вблизи, вокруг",""],["Отыменные","в течение, в продолжение",""],["Отглагольные","благодаря, согласно",""]]},
+"Междометия":{t:"cols",c:[["Чувства","ах, ой, ура",""],["Этикет","спасибо, здравствуйте",""],["Звукоподражание","мяу, бах",""]]},
+"Грамматические нормы":{t:"table",r:[["согласно","чему? приказу","не «приказа»"],["по приезде","предложный падеж","не «по приезду»"],["оплатить","что? проезд","не «за проезд»"]]},
+"Подлежащее и сказуемое":{t:"cols",c:[["Подлежащее","кто? что?","дети"],["Сказуемое","что делают?","играют"],["Основа","вместе дают грамматическую основу","Дети играют."]]},
+"Сложноподчинённое предложение":{t:"steps",s:["Главная часть",", что / чтобы / когда","Придаточная часть"],n:"Я знаю, что ты прав."},
+"Причастный оборот":{t:"table",r:[["После слова","Книга, прочитанная мной, интересна.","запятыми"],["Перед словом","Прочитанная мной книга интересна.","без запятых"]]},
+"Тире и двоеточие":{t:"cols",c:[["Тире","между подлежащим и сказуемым, оба существительные","Москва — столица."],["Двоеточие","после обобщающего слова, перед пояснением","Он понял: ошибся."]]},
+"Односоставные предложения":{t:"cols",c:[["Назывные","одно слово в именительном падеже","Ночь. Улица."],["Определённо-личные","сказуемое в 1-м или 2-м лице","Иду домой."],["Безличные","нет деятеля","Темнеет."]]},
+"Бессоюзное сложное предложение":{t:"cols",c:[["Запятая","перечисление событий","Лес вырубили, остались пни."],["Двоеточие","пояснение или причина","Он понял: ошибся."],["Тире","противопоставление или следствие","Придёт — расскажу."]]},
+"Обособленные члены предложения":{t:"table",r:[["После слова","Книга, лежавшая на столе, упала.","запятыми"],["Перед словом","Лежавшая на столе книга упала.","без запятых"]]},
+"Словосочетание":{t:"steps",s:["Главное слово","Зависимое слово","читать → книгу"]},
+"Синонимы и антонимы":{t:"cols",c:[["Синонимы","близкие по смыслу","большой — огромный"],["Антонимы","противоположные по смыслу","добрый — злой"]]},
+"Омонимы и паронимы":{t:"cols",c:[["Омонимы","звучат одинаково","ключ (от двери) — ключ (родник)"],["Паронимы","похожи, но разные по значению","одеть — надеть"]]},
+"Многозначные слова":{t:"cols",c:[["Одно слово","несколько значений","лист"],["Прямое значение","основной смысл","лист дерева"],["Переносное","по сходству","лист бумаги"]]},
+"Прямое и переносное значение":{t:"cols",c:[["Прямое","основной смысл слова","золотое кольцо"],["Переносное","образный смысл","золотые руки"]]},
+"Фразеологизмы":{t:"cols",c:[["Устойчивое выражение","слова менять нельзя","бить баклуши"],["Значение","понимается целиком","бездельничать"]]},
+"Словообразование":{t:"steps",s:["Слово","Выделите основу","Найдите приставку и суффикс","Назовите способ"],n:"подводный: приставочно-суффиксальный"},
+"Средства выразительности":{t:"cols",c:[["Эпитет","образное определение","золотая осень"],["Метафора","скрытое сравнение","море смеха"],["Сравнение","как, словно","белый как снег"],["Олицетворение","неживому приписаны признаки живого","ветер поёт"]]},
+"Типы текста":{t:"cols",c:[["Описание","какой?","признаки предмета"],["Повествование","что произошло?","события по порядку"],["Рассуждение","почему?","тезис, доказательства, вывод"]]},
+"Стили речи":{t:"cols",c:[["Разговорный","общение","Привет!"],["Научный","точность","Атом — частица."],["Деловой","документы","Прошу предоставить…"],["Публицистический","статьи","воздействие"],["Художественный","образы","Зашумел лес."]]},
+"План и сочинение":{t:"steps",s:["Тема","План","Черновик","Проверка"]},
+"Текст и его части":{t:"steps",s:["Начало","Основная часть","Концовка"]},
+"Изложение":{t:"steps",s:["Прочитайте","Выделите главное","Составьте план","Перескажите"]},
+"Сочинение-описание":{t:"steps",s:["Предмет","Признаки","Впечатление"]},
+"Сочинение-рассуждение":{t:"steps",s:["Тезис","Доказательства","Вывод"]},
+"Диалог":{t:"table",r:[["Реплика","— Привет!",""],["Ответ","— Здравствуй!",""],["Слова автора","— Привет, — сказал он.",""]]},
+"Деловое письмо":{t:"steps",s:["Обращение","Суть","Просьба","Подпись"]},
+"Культура речи и этика общения":{t:"cols",c:[["Вежливость","пожалуйста, спасибо",""],["Уместность","стиль под ситуацию",""],["Точность","нужное слово",""]]},
+"Знакомство":{t:"steps",s:["Здравствуйте!","Меня зовут Анна.","Приятно познакомиться."]},
+"В кафе":{t:"steps",s:["Можно меню?","Я возьму чай.","Счёт, пожалуйста.","Спасибо!"]},
+"В магазине":{t:"steps",s:["Здравствуйте","Сколько стоит?","Я возьму это","Спасибо, до свидания"]},
+"Как пройти и транспорт":{t:"steps",s:["Извините","Как пройти к…?","Далеко?","Спасибо"]},
+"Разговор по телефону":{t:"steps",s:["Алло, здравствуйте","Можно позвать…?","Передайте…","До свидания"]},
+"У врача":{t:"steps",s:["Здравствуйте","У меня болит…","Давно?","Спасибо"]},
+"Собеседование":{t:"steps",s:["Приветствие","Рассказ о себе","Опыт","Вопросы"]},
+"Путешествие и отель":{t:"steps",s:["Бронь на фамилию…","Паспорт","Ключ от номера","Во сколько завтрак?"]}
+});
+delete SCH["Роd и число существительных"];
+const fb=l=>({t:"cols",c:[["Правило",l.d,""],["Пример",l.e||"спросите репетитора",""],["Закрепите","задайте вопрос репетитору или пройдите тест по теме",""]]});
+const esq=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const schema=s=>{
+  if(s.t==="flow")return `<div class="fl"><div class="sbox big">${esq(s.q)}</div><div class="arw">↓</div><div class="brs">${s.a.map(x=>`<div class="br"><div class="sbox">${esq(x[0])}</div><div class="arw">↓</div><div class="sbox res">${esq(x[1])}</div><div class="ex2">${esq(x[2])}</div></div>`).join("")}</div></div>`;
+  if(s.t==="steps")return `<div class="stp">${s.s.map((x,i)=>`<div class="sbox st"><span class="num">${i+1}</span><span>${esq(x)}</span></div>${i<s.s.length-1?'<div class="arw">→</div>':""}`).join("")}</div>`;
+  if(s.t==="cols")return `<div class="cls">${s.c.map(x=>`<div class="cl"><div class="ch">${esq(x[0])}</div><div class="cq">${esq(x[1])}</div><div class="cx">${esq(x[2])}</div></div>`).join("")}</div>`;
+  return `<div class="tb">${s.r.map(x=>`<div class="tr"><b>${esq(x[0])}</b><span>${esq(x[1])}</span><i>${esq(x[2])}</i></div>`).join("")}</div>`};
+function cleanS(d){if(!d||typeof d!=="object")return null;const A=Array.isArray,S=x=>typeof x==="string"?x.slice(0,140):"",row=r=>A(r)?[S(r[0]),S(r[1]),S(r[2])]:null;
+  if(d.t==="flow"&&S(d.q)&&A(d.a)){const a=d.a.slice(0,3).map(row).filter(Boolean);if(a.length>=2)return{t:"flow",q:S(d.q),a,n:S(d.n)}}
+  if(d.t==="steps"&&A(d.s)){const s=d.s.slice(0,6).map(S).filter(Boolean);if(s.length>=2)return{t:"steps",s,n:S(d.n)}}
+  if(d.t==="cols"&&A(d.c)){const c=d.c.slice(0,5).map(row).filter(Boolean);if(c.length>=2)return{t:"cols",c,n:S(d.n)}}
+  if(d.t==="table"&&A(d.r)){const r=d.r.slice(0,8).map(row).filter(Boolean);if(r.length>=2)return{t:"table",r,n:S(d.n)}}
+  return null}
+const AIS={};
+async function openRule(i,force){
+  const l=LESSONS[i],rm=$("#rmodal"),key=l.t+"|"+(G||l.g);
+  $("#rbox").style.setProperty("--c",COL[l.c]);
+  const head=`<button class="x" id="rx" aria-label="Закрыть">✕</button><div style="display:flex;gap:12px;align-items:center;margin-bottom:6px">${icon(l.c)}<h3 style="margin:0">${esq(l.t)}</h3></div><p class="meta" style="margin:0 0 16px">${esq(l.d)}</p>`;
+  const foot=`<p style="margin:18px 0 0"><button class="btn" data-a="dict">✍ Диктант по теме</button> <button class="btn alt" data-a="test">Тест по теме</button> <button class="btn alt" data-a="build">🧩 Собери предложение</button> <button class="btn alt" data-a="gap">🎯 Пропуски и ошибки</button> <button class="btn alt" data-a="regen">🔄 Новая схема</button></p>`;
+  const draw=(s,src)=>{$("#rbox").innerHTML=head+schema(s)+(s.n?`<p class="note">${esq(s.n)}</p>`:"")+`<p class="meta" style="margin:12px 0 0">${src}</p>`+foot};
+  rm.dataset.i=i;rm.classList.remove("hide");
+  if(AIS[key]&&!force){draw(AIS[key],"✨ Схему составил ИИ");return}
+  const base=SCH[l.t]||fb(l),open=()=>rm.dataset.i==i&&!rm.classList.contains("hide");
+  $("#rbox").innerHTML=head+'<p class="meta">ИИ рисует схему…</p><div class="sk" style="width:90%"></div><div class="sk" style="width:70%"></div><div class="sk" style="width:80%"></div>'+foot;
+  if(busy||!gate()){draw(base,"Готовая схема (ИИ сейчас недоступен)");return}
+  busy=true;
+  try{
+    const d=await sample.json('Составь схему правила русского языка по теме «'+l.t+'» ('+l.d+') для ученика '+(G||l.g)+' класса. Выбери подходящий вид и ответь только JSON одного из видов: {"t":"flow","q":"вопрос","a":[["условие","результат","пример"],["условие","результат","пример"]],"n":"подсказка"} или {"t":"steps","s":["шаг 1","шаг 2","шаг 3"],"n":"пример"} или {"t":"cols","c":[["заголовок","пояснение","пример"],["заголовок","пояснение","пример"]],"n":""} или {"t":"table","r":[["термин","пояснение","пример"],["термин","пояснение","пример"]],"n":""}. Фразы короткие, на русском, примеры верные.',{cache:false});
+    const s=cleanS(d);if(!s)throw 0;AIS[key]=s;if(open())draw(s,"✨ Схему составил ИИ");
+  }catch(e){if(open())draw(base,"Готовая схема")}
+  busy=false}
+let G=0;try{G=+localStorage.getItem("gr")||0}catch(e){}
+const GRD={"Алфавит и звуки":1,"Ударение":2,"Твёрдые и мягкие согласные":1,"Звонкие и глухие согласные":2,"Редукция гласных":5,"Интонация":4,"Безударные гласные в корне":2,"Чередующиеся гласные в корне":5,"Непроизносимые согласные":3,"Двойные согласные":3,"Приставки на З и С":5,"Ы и И после приставок":5,"Разделительные Ь и Ъ":3,"Жи–ши, ча–ща, чу–щу":1,"О и Ё после шипящих":5,"Мягкий знак после шипящих":4,"Н и НН в прилагательных":6,"Н и НН в причастиях":7,"НЕ с глаголами":2,"НЕ с существительными и прилагательными":6,"НЕ и НИ":7,"Слитно, раздельно, через дефис":7,"-тся и -ться":4,"Окончания -ие, -ия, -ий":5,"Суффиксы глаголов":5,"Падежи":3,"Склонения существительных":4,"Род и число существительных":3,"Одушевлённые и неодушевлённые":5,"Прилагательные":3,"Степени сравнения":6,"Числительные":6,"Местоимения":6,"Времена глагола":3,"Спряжение глаголов":4,"Вид глагола":6,"Глаголы движения":6,"Наклонения глагола":6,"Причастие":7,"Деепричастие":7,"Наречия":7,"Предлоги":2,"Союзы":7,"Частицы":7,"Безличные предложения":8,"Подлежащее и сказуемое":5,"Однородные члены":5,"Обращения":5,"Вводные слова":8,"Сложносочинённое предложение":9,"Сложноподчинённое предложение":9,"Причастный оборот":7,"Деепричастный оборот":7,"Прямая речь и диалог":5,"Тире и двоеточие":8,"Синонимы и антонимы":2,"Омонимы и паронимы":5,"Фразеологизмы":6,"Устаревшие слова":6,"Словообразование":5,"Заимствованные слова":6,"Стили речи":6,"Типы текста":3,"План и сочинение":5,"Деловое письмо":8,"Знакомство":1,"В кафе":2,"В магазине":2,"Как пройти и транспорт":3,"Разговор по телефону":4,"У врача":5,"Собеседование":10,"Путешествие и отель":6};
+const HARD=new Set(["Чередующиеся гласные в корне", "Н и НН в причастиях", "Н и НН в прилагательных", "Спряжение глаголов", "Причастный оборот", "Обособленные члены предложения", "Бессоюзное сложное предложение", "Сложноподчинённое предложение", "Виды придаточных предложений", "Союзы и союзные слова", "Слитно, раздельно, через дефис", "НЕ с существительными и прилагательными", "Разноспрягаемые глаголы", "Правописание наречий", "Типы сказуемых", "Тире и двоеточие", "Уточняющие члены предложения", "Анализ текста", "Сочинение на ЕГЭ", "Сочинение на ОГЭ", "Слитное и раздельное написание предлогов", "НЕ с причастиями"]),EASY=new Set(["Знакомство", "В кафе", "В магазине", "Как пройти и транспорт", "Разговор по телефону", "У врача", "Путешествие и отель", "Предложение", "Слово и предложение", "Алфавит и звуки"]);
+const dfc=(t,g)=>Math.min(3,Math.max(1,(g<=4?1:g<=8?2:3)+(HARD.has(t)?1:0)-(EASY.has(t)?1:0)));
+let SORT="g",DF=0;
+function sortL(L){const c=(a,b)=>a[0].t.localeCompare(b[0].t,"ru");
+  if(SORT==="az")L.sort(c);else if(SORT==="za")L.sort((a,b)=>c(b,a));
+  else if(SORT==="d1")L.sort((a,b)=>a[0].df-b[0].df||c(a,b));
+  else if(SORT==="d3")L.sort((a,b)=>b[0].df-a[0].df||c(a,b));
+  else if(G)L.sort((a,b)=>b[0].g-a[0].g||c(a,b))}
+const LESSONS=`Фонетика|Алфавит и звуки|33 буквы; букв и звуков в слове может быть разное количество.|ёлка — [й'олка]
+Фонетика|Ударение|Подвижное, может менять смысл слова.|зАмок — замОк
+Фонетика|Твёрдые и мягкие согласные|Мягкость задают е, ё, и, ю, я и буква ь.|мол — моль
+Фонетика|Звонкие и глухие согласные|На конце слова звонкие оглушаются.|луг — [лук]
+Фонетика|Редукция гласных|В безударных слогах гласные звучат слабее.|вода — [вада]
+Фонетика|Интонация|Меняет смысл: вопрос, утверждение, восклицание.|Придёшь? Придёшь!
+Орфография|Безударные гласные в корне|Проверка: измените слово, чтобы гласная стала ударной.|горы — гора
+Орфография|Чередующиеся гласные в корне|гор–гар, зор–зар, раст–рос, лаг–лож, кас–кос.|касаться — прикосновение
+Орфография|Непроизносимые согласные|Проверяйте родственным словом.|солнце, лестница
+Орфография|Двойные согласные|В корне, на стыке морфем, в суффиксах.|ссора, длинный
+Орфография|Приставки на З и С|Перед глухими с-, перед звонкими и гласными з-.|разбить, расписать
+Орфография|Ы и И после приставок|После приставки на согласную ы меняется на и.|предыстория, сыграть
+Орфография|Разделительные Ь и Ъ|Ъ после приставок перед е, ё, ю, я.|объяснить, семья
+Орфография|Жи–ши, ча–ща, чу–щу|После шипящих пишем и, а, у.|жизнь, чаща, чудо
+Орфография|О и Ё после шипящих|Под ударением пишем ё или о по морфеме.|шёл, шов
+Орфография|Мягкий знак после шипящих|Пишется у сущ. 3-го склонения и в глаголах.|ночь, читаешь
+Орфография|Н и НН в прилагательных|Зависит от суффикса.|стеклянный, кожаный
+Орфография|Н и НН в причастиях|Полные и краткие формы.|прочитанный, прочитан
+Орфография|НЕ с глаголами|Обычно раздельно.|не знать, ненавидеть
+Орфография|НЕ с существительными и прилагательными|Слитно, если есть синоним или нет слова без «не».|неряха, не радость, а горе
+Орфография|НЕ и НИ|НИ усиливает отрицание.|ни за что, никого не было
+Орфография|Слитно, раздельно, через дефис|Правила для наречий, местоимений и частиц.|по-русски, кто-то
+Орфография|-тся и -ться|Что делает? — тся. Что делать? — ться.|учится, учиться
+Орфография|Окончания -ие, -ия, -ий|В предложном падеже окончание -ии.|в санатории
+Орфография|Суффиксы глаголов|-ова-/-ева- и -ыва-/-ива-.|рисовать, показывать
+Грамматика|Падежи|Шесть падежей, вопросы кто? что? кого? кому? кем? о ком?|Я вижу книгу.
+Грамматика|Склонения существительных|Три склонения по роду и окончанию.|земля, стол, дочь
+Грамматика|Род и число существительных|Мужской, женский, средний; единственное и множественное.|стол — столы
+Грамматика|Одушевлённые и неодушевлённые|Влияет на форму винительного падежа.|вижу брата, вижу стол
+Грамматика|Прилагательные|Согласуются с существительным.|красивая книга
+Грамматика|Степени сравнения|Сравнительная и превосходная степень.|быстрее, самый быстрый
+Грамматика|Числительные|Количественные и порядковые, их склонение.|пять, пятый
+Грамматика|Местоимения|Заменяют существительные и прилагательные.|я, ты, мой, этот
+Грамматика|Времена глагола|Прошедшее, настоящее, будущее.|читал, читаю, буду читать
+Грамматика|Спряжение глаголов|I и II спряжение определяют окончания.|пишешь, говоришь
+Грамматика|Вид глагола|Несовершенный — процесс, совершенный — результат.|читал — прочитал
+Грамматика|Глаголы движения|идти — ходить, ехать — ездить.|Я иду. Я хожу.
+Грамматика|Наклонения глагола|Изъявительное, условное, повелительное.|читай, читал бы
+Грамматика|Причастие|Признак по действию.|читающий, прочитанный
+Грамматика|Деепричастие|Добавочное действие.|читая, прочитав
+Грамматика|Наречия|Признак действия или признака.|быстро, вчера
+Грамматика|Предлоги|Связывают слова и требуют падежа.|в школе, на столе
+Грамматика|Союзы|Сочинительные и подчинительные.|и, но, потому что
+Грамматика|Частицы|Придают оттенки смысла.|ли, даже, не
+Грамматика|Безличные предложения|Нет подлежащего.|Темнеет. Мне холодно.
+Пунктуация|Подлежащее и сказуемое|Грамматическая основа предложения.|Дети играют.
+Пунктуация|Однородные члены|Запятые и обобщающие слова.|хлеб, молоко и сыр
+Пунктуация|Обращения|Выделяются запятыми.|Маша, иди сюда!
+Пунктуация|Вводные слова|Выделяются запятыми.|К сожалению, он не пришёл.
+Пунктуация|Сложносочинённое предложение|Запятая перед союзами и, но, а.|Он пришёл, и мы начали.
+Пунктуация|Сложноподчинённое предложение|Придаточная часть отделяется запятой.|Я знаю, что ты прав.
+Пунктуация|Причастный оборот|Выделяется запятыми после определяемого слова.|книга, прочитанная мной,
+Пунктуация|Деепричастный оборот|Всегда выделяется запятыми.|Улыбаясь, он вошёл.
+Пунктуация|Прямая речь и диалог|Знаки препинания при чужой речи.|«Привет», — сказал он.
+Пунктуация|Тире и двоеточие|Где ставить тире и двоеточие.|Москва — столица.
+Лексика|Синонимы и антонимы|Близкие и противоположные слова.|большой — огромный
+Лексика|Омонимы и паронимы|Одинаково или похоже звучащие слова.|одеть — надеть
+Лексика|Фразеологизмы|Устойчивые выражения.|бить баклуши
+Лексика|Устаревшие слова|Историзмы и архаизмы.|очи, ланиты
+Лексика|Словообразование|Приставки, корни, суффиксы.|подводный
+Лексика|Заимствованные слова|Слова из других языков.|компьютер
+Речь|Стили речи|Разговорный, научный, деловой, публицистический, художественный.
+Речь|Типы текста|Повествование, описание, рассуждение.
+Речь|План и сочинение|Как строить текст.
+Речь|Деловое письмо|Структура и вежливые формулы.|Уважаемый Иван Петрович!
+Диалоги|Знакомство|Представиться и поддержать разговор.|Меня зовут Анна.
+Диалоги|В кафе|Заказ, счёт, вежливые фразы.
+Диалоги|В магазине|Спросить цену, размер, оплатить.
+Диалоги|Как пройти и транспорт|Спросить дорогу, купить билет.
+Диалоги|Разговор по телефону|Начать и закончить звонок.
+Диалоги|У врача|Описать самочувствие.
+Диалоги|Собеседование|Рассказать о себе и опыте.
+Диалоги|Путешествие и отель|Бронирование и заселение.
+Фонетика|Гласные и согласные звуки|Гласные можно тянуть, согласные нет.|а, о, у / б, в, г|1
+Фонетика|Слог и перенос слов|Слогов столько, сколько гласных.|ма-ма, пе-ре-нос|1
+Орфография|Большая буква в именах и названиях|Имена, клички и города пишем с большой буквы.|Москва, Маша, Шарик|1
+Грамматика|Предложение|Законченная мысль, в конце знак препинания.|Мама мыла раму.|1
+Речь|Слово и предложение|Слово называет, предложение сообщает.|дом — Это дом.|1
+Орфография|Парные согласные на конце слова|Проверка: измените слово.|зуб — зубы|2
+Орфография|Проверочные слова|Подберите однокоренное слово с ударной гласной.|гора — горы|2
+Орфография|Сочетания чк, чн, нщ|Пишем без мягкого знака.|точка, конечно|2
+Грамматика|Имя существительное|Называет предмет: кто? что?|стол, девочка|2
+Грамматика|Глагол: что делать?|Называет действие.|бежать, читать|2
+Лексика|Слова-предметы, признаки, действия|Три группы слов по смыслу.|стол, большой, бежит|2
+Грамматика|Личные местоимения|я, ты, он, она, оно, мы, вы, они.|Она читает.|3
+Орфография|Приставки и предлоги|Приставка слитно, предлог раздельно.|написал — на столе|3
+Орфография|Корень и однокоренные слова|Общий корень — общее значение.|вода, водный|3
+Речь|Текст и его части|Начало, основная часть, концовка.||3
+Речь|Тема и основная мысль|О чём текст и зачем он написан.||3
+Грамматика|Склонение прилагательных|Окончания зависят от падежа и рода.|добрый, доброго|4
+Грамматика|Неопределённая форма глагола|Вопрос: что делать? что сделать?|читать, прочитать|4
+Речь|Изложение|Пересказ текста своими словами.||4
+Речь|Письмо и поздравление|Обращение, основная часть, подпись.|Дорогая бабушка!|4
+Фонетика|Орфоэпия|Нормы произношения.|что [што], скучно [шн]|5
+Грамматика|Части речи|Самостоятельные и служебные.|существительное, предлог|5
+Грамматика|Состав слова|Корень, приставка, суффикс, окончание.|подводный|5
+Лексика|Многозначные слова|Одно слово с несколькими значениями.|лист, ручка|5
+Лексика|Прямое и переносное значение|Образные выражения.|золотые руки|5
+Речь|Сочинение-описание|Описание предмета или картины.||5
+Речь|Диалог|Реплики записываются с тире.|— Привет! — Здравствуй!|5
+Грамматика|Разряды существительных|Собственные и нарицательные.|Москва, город|6
+Грамматика|Разряды прилагательных|Качественные, относительные, притяжательные.|добрый, стеклянный, мамин|6
+Орфография|Сложные слова|Соединительные О и Е, дефис.|пароход, диван-кровать|6
+Орфография|Правописание числительных|Мягкий знак, склонение.|пять, пятьсот|6
+Речь|Сочинение-рассуждение|Тезис, доказательства, вывод.||6
+Грамматика|Производные предлоги|Образованы от других частей речи.|благодаря, несмотря на|7
+Орфография|Правописание наречий|Н и НН, слитно, раздельно, дефис.|вовремя, в конце|7
+Орфография|Суффиксы причастий|-ущ-/-ющ-, -ащ-/-ящ-, -ем-, -им-.|читающий, видимый|7
+Грамматика|Междометия|Выражают чувства, не называют предметов.|ах, ой, ура|7
+Речь|Публицистический стиль|Статья, очерк, интервью.||7
+Пунктуация|Словосочетание|Главное и зависимое слово.|читать книгу|8
+Пунктуация|Односоставные предложения|Назывные, определённо-личные, безличные.|Ночь. Улица.|8
+Пунктуация|Обособленные члены предложения|Определения, приложения, обстоятельства.|Книга, лежавшая на столе, упала.|8
+Пунктуация|Уточняющие члены предложения|Выделяются запятыми или тире.|Там, на столе, лежит книга.|8
+Речь|Сжатое изложение|Выделить главное, убрать детали.||8
+Пунктуация|Бессоюзное сложное предложение|Запятая, двоеточие, тире.|Он понял: ошибся.|9
+Пунктуация|Сложное предложение с разными связями|Союзная и бессоюзная связь.||9
+Пунктуация|Цитаты|Оформление цитат и ссылок.||9
+Речь|Сочинение на ОГЭ|Структура и критерии оценки.||9
+Речь|Нормы литературного языка|Орфоэпические, лексические, грамматические нормы.||10
+Речь|Функциональные стили|Научный, деловой, публицистический, разговорный, художественный.||10
+Лексика|Лексика: употребление слов|Точность и уместность слова.||10
+Орфография|Орфография: повторение|Основные правила одним списком.||10
+Речь|Сочинение на ЕГЭ|Структура и критерии оценки.||11
+Речь|Проблема текста и позиция автора|Как найти проблему и сформулировать позицию.||11
+Лексика|Средства выразительности|Метафора, эпитет, сравнение, олицетворение.|золотая осень|11
+Грамматика|Грамматические нормы|Типичные ошибки в согласовании и управлении.|согласно приказу|11
+Пунктуация|Пунктуация: повторение|Основные знаки препинания.||11
+Речь|Культура речи и этика общения|Вежливость и уместность.||11
+Фонетика|Звуки и буквы|Звук мы слышим и произносим, букву видим и пишем.|м — [м], мя — [м'а]|1
+Фонетика|Ударный и безударный слог|В слове один ударный слог.|вода́, река́|1
+Орфография|Буквы Е, Ё, Ю, Я|Обозначают два звука или мягкость согласного.|ёлка, мяч|1
+Грамматика|Предложения по цели высказывания|Повествовательные, вопросительные, побудительные.|Идёт дождь. Идёт дождь? Иди сюда!|2
+Грамматика|Восклицательные предложения|Выражают сильное чувство, в конце «!».|Как красиво!|2
+Орфография|Словарные слова|Слова с непроверяемыми гласными пишем по памяти.|собака, пальто, молоко|2
+Лексика|Однокоренные слова|Одинаковый корень, общий смысл.|лес, лесной, лесник|2
+Орфография|Разделительный Ъ знак|Пишется после приставок перед е, ё, ю, я.|съел, подъезд|3
+Грамматика|Главные и второстепенные члены|Основа предложения и поясняющие слова.|Дети играют во дворе.|3
+Орфография|Суффиксы существительных|-ик, -ек, -онок, -ёнок.|стол — столик, лиса — лисёнок|3
+Грамматика|Разбор слова по составу|Приставка, корень, суффикс, окончание.|пере-ход-н-ый|3
+Орфография|Безударные окончания существительных|Определите склонение и падеж.|к реке, в земле|4
+Орфография|Безударные окончания прилагательных|Падеж прилагательного как у существительного.|о синем море|4
+Орфография|Безударные личные окончания глаголов|Определите спряжение по неопределённой форме.|пишешь, говоришь|4
+Пунктуация|Предложения с однородными членами|Запятая при перечислении и союзах а, но.|Купили хлеб, сыр и молоко.|4
+Пунктуация|Простое и сложное предложение|В простом одна основа, в сложном две и больше.|Идёт дождь, и мы остались дома.|4
+Орфография|Правописание падежных окончаний|Окончания существительных по склонениям.|на столе, у реки|5
+Орфография|Ы и И после Ц|После ц пишем ы в окончаниях, и в корне.|цыган, огурцы, цифра|5
+Грамматика|Прилагательные: правописание окончаний|Окончание определяется по вопросу.|красивого, красивому|5
+Лексика|Заимствованные и исконные слова|Слова своего языка и пришедшие из других.|хлеб, компьютер|5
+Речь|Основные признаки текста|Тема, основная мысль, связность, законченность.||5
+Орфография|Приставки ПРЕ- и ПРИ-|ПРЕ- значит «очень» или «пере-», ПРИ- — присоединение.|прекрасный, прибежать|6
+Орфография|О и Е после шипящих в суффиксах|Под ударением пишем О, без ударения Е.|ключом, плечо, свечение|6
+Грамматика|Склонение числительных|Числительные изменяются по падежам.|без пяти, о двух|6
+Грамматика|Разряды местоимений|Личные, возвратные, вопросительные, относительные, неопределённые.|себя, кто, никто|6
+Грамматика|Возвратные и невозвратные глаголы|Возвратные заканчиваются на -ся, -сь.|мыть — мыться|6
+Грамматика|Переходные и непереходные глаголы|Переходные сочетаются с винительным падежом без предлога.|читать книгу|6
+Грамматика|Разноспрягаемые глаголы|Хотеть, бежать и производные меняют окончания по обоим спряжениям.|хочу, хочет, хотим|6
+Орфография|НЕ с причастиями|Раздельно, если есть зависимое слово или противопоставление.|не прочитанная мной книга|7
+Орфография|НЕ с деепричастиями|Обычно раздельно.|не думая, не читая|7
+Орфография|Отрицательные местоимения и наречия|НЕ или НИ в приставке.|никто, нигде, некого|7
+Орфография|Правописание союзов|Тоже, также, чтобы, зато пишутся слитно.|Я тоже пришёл, чтобы помочь|7
+Орфография|Слитное и раздельное написание предлогов|В течение, в продолжение, вследствие.|в течение дня, вследствие дождя|7
+Грамматика|Типы сказуемых|Простое глагольное, составное глагольное, составное именное.|Он работает. Он хочет спать. Она учитель.|8
+Грамматика|Второстепенные члены предложения|Определение, дополнение, обстоятельство.|красивый дом, читаю книгу, иду домой|8
+Пунктуация|Однородные члены с обобщающим словом|Двоеточие или тире.|Все пришли: и дети, и взрослые.|8
+Пунктуация|Сравнительные обороты|Выделяются запятыми с союзами как, словно, будто.|белый, как снег|8
+Пунктуация|Прямая и косвенная речь|Косвенная речь без кавычек.|Он сказал, что придёт.|8
+Пунктуация|Виды придаточных предложений|Определительные, изъяснительные, обстоятельственные.|Я знаю, что он придёт.|9
+Пунктуация|Союзы и союзные слова|Что, который, где, когда.|Книга, которую я читаю.|9
+Речь|Способы связи предложений в тексте|Цепная и параллельная связь.||9
+Речь|Языковые средства в тексте|Лексика, морфология и синтаксис как средства выразительности.||10
+Фонетика|Система звуков русского языка|Гласные и согласные звуки, ударение.||10
+Орфография|Правописание приставок: повторение|З/С, ПРЕ/ПРИ, Ы/И.||10
+Пунктуация|Знаки препинания в сложных предложениях|Союзная и бессоюзная связь.||11
+Речь|Анализ текста|Тема, проблема, позиция автора.||11
+Лексика|Паронимы и лексические нормы|Точное употребление слов.|одеть — надеть|11
+Речь|Типы речи в тексте|Повествование, описание, рассуждение.||11`.split("\n").map(s=>{const[c,t,d,e,g]=s.split("|");return{c,t,d,e:e||"",g:+g||GRD[t]||5,df:dfc(t,+g||GRD[t]||5),q:c==="Диалоги"?"Давай разыграем диалог на тему «"+t+"». Ты собеседник, я ученик. Исправляй мои ошибки.":"Объясни тему «"+t+"» простыми словами с примерами и дай 3 упражнения."}});
+const $=s=>document.querySelector(s);
+const TABS=["lessons","quiz","prac","chat","hw","prof"];let curTab=0;
+const nb=[...document.querySelectorAll("nav button")];
+function placeInd(){const b=nb[curTab];$("#ind").style.left=b.offsetLeft+"px";$("#ind").style.width=b.offsetWidth+"px"}
+nb.forEach((b,i)=>b.onclick=()=>{
+  document.documentElement.style.setProperty("--dx",(i>=curTab?40:-40)+"px");
+  curTab=i;nb.forEach(x=>x.classList.toggle("on",x===b));
+  TABS.forEach(id=>$("#"+id).classList.toggle("hide",id!==b.dataset.t));placeInd()});
+addEventListener("resize",placeInd);setTimeout(placeInd,0);if(document.fonts)document.fonts.ready.then(placeInd);
+// lessons
+let cat="Все",qs="";
+const CATS=["Все",...new Set(LESSONS.map(l=>l.c))];
+$("#lcats").innerHTML=CATS.map(c=>`<button data-c="${c}" style="border-left:4px solid ${COL[c]||"var(--line)"}">${c}</button>`).join("");
+$("#lcats").firstChild.classList.add("on");
+function showL(){const k=qs.toLowerCase();
+  const L=LESSONS.map((l,i)=>[l,i]).filter(([l])=>(cat==="Все"||l.c===cat)&&(!k||(l.t+" "+l.d).toLowerCase().includes(k))&&(!G||l.g<=G)&&(!DF||l.df===DF));
+  sortL(L);
+  $("#lcount").textContent="Тем: "+L.length;
+  $("#lgrid").innerHTML=L.length?L.map(([l,i])=>`<div class="card tint" style="--c:${COL[l.c]}"><h3 style="display:flex;gap:10px;align-items:center">${icon(l.c)}<span>${l.t}</span></h3><p class="gb">${l.g} класс${G?(l.g===G?" · новое правило":" · повторение"):""} · ${"★".repeat(l.df)}${"☆".repeat(3-l.df)} ${["","лёгкая","средняя","сложная"][l.df]}</p><p>${l.d}</p>${l.e?`<div class="ex">${l.e}</div>`:""}<button class="btn" data-d="${i}">✍ Диктант по теме</button> <button class="btn alt" data-t="${i}">Тест</button> <button class="btn alt" data-r="${i}">Схема</button> <button class="btn alt" data-bs="${i}">🧩 Собери предложение</button> <button class="btn alt" data-ex="${i}">🎯 Пропуски и ошибки</button></div>`).join(""):'<p class="meta">Ничего не найдено.</p>'}
+showL();
+$("#lcats").onclick=e=>{const c=e.target.dataset.c;if(!c)return;cat=c;[...$("#lcats").children].forEach(b=>b.classList.toggle("on",b.dataset.c===c));showL()};
+$("#q").oninput=e=>{qs=e.target.value;showL()};
+$("#lgrid").onclick=e=>{if(e.target.dataset.bs!=null){topicBuild(+e.target.dataset.bs);return}if(e.target.dataset.ex!=null){topicGap(+e.target.dataset.ex);return}if(e.target.dataset.d!=null){topicDict(+e.target.dataset.d);return}if(e.target.dataset.r!=null){openRule(+e.target.dataset.r);return}if(e.target.dataset.t!=null){topicQuiz(+e.target.dataset.t);return}const i=e.target.dataset.i;if(i==null)return;
+  document.querySelector('nav button[data-t="chat"]').click();ask(LESSONS[i].q)};
+// quiz
+const BANK=`Фонетика|Сколько звуков в слове «ёлка»?|5;3;4;6|0|[й'], [о], [л'], [к], [а] — пять звуков.||5
+Фонетика|Какое ударение в слове «торты» верное?|тОрты;тортЫ;оба варианта|0|Норма: тОрты.||4
+Фонетика|В какой паре слова различаются мягкостью согласного?|мол — моль;дом — дым;кот — год;лук — лес|0|Мягкость согласного л меняет слово.||1
+Фонетика|Как произносится слово «луг» на конце?|[лук];[луг];[луж];[лух]|0|На конце слова звонкие согласные оглушаются.||2
+Фонетика|Сколько гласных букв в русском алфавите?|10;8;12;6|0|а, о, у, э, ы, я, ё, ю, е, и.||1
+Фонетика|Какой звук слышен в начале слова «яма»?|[й'а];[а];[я];[ъа]|0|Буква я даёт два звука: [й'] и [а].||3
+Орфография|Какая буква пропущена: в…да́ (воды́)?|о;а;е;и|0|Проверка: воды́ — вода́.|vowel|2
+Орфография|Выберите верное написание|жизнь;жызнь;жизнъ;жыснь|0|После ж всегда пишем и.|zhishi|1
+Орфография|Как пишется это прилагательное?|стеклянный;стекляный;стеклянныи;стекляныи|0|Исключение: стеклянный пишется с нн.|nn|6
+Орфография|Он хорошо учи… в школе.|тся;ться;тца;цца|0|Что делает? — «-тся».|tsya|4
+Орфография|Как пишется НЕ с глаголом?|не знать;незнать;не-знать;ни знать|0|С глаголами «не» пишется раздельно.|ne|2
+Орфография|Выберите верное написание|рассказ;расказ;разказ;разсказ|0|Приставка рас- перед глухим с.||5
+Грамматика|В каком падеже слово «книги» в предложении «Нет книги»?|родительный;дательный;винительный;творительный|0|После «нет» — родительный падеж.||3
+Грамматика|Каждый день я … на работу пешком.|хожу;иду;пошёл;ходил|0|Повторяющееся действие — «хожу».||6
+Грамматика|Вчера я … письмо и отправил его.|написал;писал;напишу;пишу|0|Результат — совершенный вид.||6
+Грамматика|Какое слово — наречие?|быстро;быстрый;быстрота;бежать|0|Наречие отвечает на вопрос «как?».||7
+Грамматика|Выберите верную форму|самый красивый;самый красивейший;более красивейший;красивее самый|0|Нельзя смешивать простую и составную формы.||6
+Грамматика|К какому спряжению относится глагол «видеть»?|ко II;к I;ни к какому;к обоим|0|«Видеть» — исключение на -еть, II спряжение.||6
+Пунктуация|Выберите верное предложение|Маша, иди сюда!;Маша иди сюда!;Маша иди, сюда!;Маша, иди, сюда!|0|Обращение выделяется запятой.||5
+Пунктуация|Как выделяется вводное слово «к сожалению»?|запятыми;тире;двоеточием;никак|0|Вводные слова выделяются запятыми.||8
+Пунктуация|Как выделяется деепричастный оборот?|запятыми;тире;скобками;никак|0|Деепричастный оборот выделяется запятыми.||7
+Пунктуация|Нужна ли запятая: «Я знаю что ты прав»?|да, перед «что»;нет;только после «знаю»;после «прав»|0|Придаточная часть отделяется запятой.||9
+Пунктуация|Что ставится между двумя существительными в именительном падеже: «Москва … столица»?|тире;запятая;двоеточие;ничего|0|Между подлежащим и сказуемым ставится тире.||8
+Пунктуация|Как оформляется прямая речь?|«Привет», — сказал он.;«Привет,» — сказал он.;«Привет» — сказал он.;«Привет». — сказал он.|0|После прямой речи запятая и тире.||5
+Лексика|Синоним к слову «огромный»|громадный;крошечный;узкий;тихий|0|Громадный — очень большой.||2
+Лексика|Антоним к слову «щедрый»|жадный;добрый;богатый;весёлый|0|Щедрый — жадный.||2
+Лексика|Как правильно: … куртку?|надеть;одеть|0|Надеть что-то на себя, одеть кого-то.||5
+Лексика|Что значит «бить баклуши»?|бездельничать;ссориться;усердно работать;строить|0|Фразеологизм означает «ничего не делать».||6
+Лексика|Слово «ключ» (от двери и родник) — это|омонимы;синонимы;антонимы;паронимы|0|Одинаково звучат, но значения разные.||5
+Лексика|Как образовано слово «подводный»?|приставкой и суффиксом;только приставкой;только суффиксом;сложением|0|под- + вод + -н- + -ый.||5
+Речь|Стиль речи для научной статьи|научный;разговорный;художественный;деловой|0|Научный стиль точен и логичен.||6
+Речь|Какой тип текста отвечает на вопрос «какой?»|описание;повествование;рассуждение;диалог|0|Описание рассказывает о признаках.||3
+Речь|Какой стиль у заявления в организацию?|официально-деловой;разговорный;научный;художественный|0|Заявление — деловой документ.||8
+Речь|С чего начинается деловое письмо?|Уважаемый Иван Петрович!;Привет, Иван!;Здорово!;Эй, Иван!|0|Нужно вежливое обращение.||8
+Речь|Из чего состоит рассуждение?|тезис, доказательства, вывод;только описание;только диалог;только факты|0|Это основная структура рассуждения.||6
+Речь|На какой вопрос отвечает повествование?|что происходило?;какой?;почему?;сколько?|0|Повествование рассказывает о событиях.||3
+Диалоги|Как вежливо попросить меню в кафе?|Можно меню, пожалуйста?;Дай меню!;Меню!;Эй, меню давай|0|Вежливая просьба со словом «пожалуйста».||2
+Диалоги|Как вежливо спросить дорогу?|Скажите, пожалуйста, как пройти к вокзалу?;Где вокзал?;Вокзал куда?;Эй, вокзал где?|0|Вежливое обращение и полный вопрос.||3
+Диалоги|Что ответить на «Спасибо!»?|Пожалуйста!;Здравствуйте!;До свидания!;Извините|0|Стандартный ответ на благодарность.||1
+Диалоги|Как представиться?|Меня зовут Анна.;Я называюсь Анна?;Мне зовут Анна.;Я зовут Анна.|0|Правильная форма — «меня зовут».||1
+Диалоги|Как попросить повторить сказанное?|Повторите, пожалуйста.;Повторяй!;Что?;А?|0|Вежливая просьба.||2
+Диалоги|Что ответить на «Приятно познакомиться»?|Мне тоже приятно.;Спасибо за вас.;До свидания.;Пожалуйста.|0|Вежливый ответ.||3
+Фонетика|Сколько слогов в слове «машина»?|3;2;4;1|0|Слогов столько, сколько гласных: ма-ши-на.||1
+Фонетика|Сколько гласных звуков в слове «молоко»?|3;2;4;1|0|Здесь три гласных звука: о, о, о.||1
+Орфография|Какое слово пишется с большой буквы?|Москва;город;река;дом|0|Названия городов пишем с большой буквы.||1
+Грамматика|Чем заканчивается вопросительное предложение?|знаком вопроса;точкой;запятой;двоеточием|0|В конце вопроса ставим «?».||1
+Орфография|Какая буква пропущена: зу_ (зубы)?|б;п;м;в|0|Проверка: зубы — пишем б.||2
+Орфография|Выберите слово с разделительным мягким знаком|семья;мальчик;конь;пальто|0|Ь стоит между согласной и гласной: семья.||2
+Грамматика|Какое слово — существительное?|стол;красный;бежит;быстро|0|Существительное отвечает на вопрос «кто? что?».||2
+Лексика|Какое слово обозначает действие?|бежать;белый;дом;мама|0|Действие отвечает на вопрос «что делать?».||2
+Орфография|Как пишется слово?|чайка;чяйка|0|После ч пишем а, а не я.|zhishi|2
+Грамматика|В каком падеже слово «кошку» в предложении «Я вижу кошку»?|винительный;родительный;дательный;творительный|0|Вижу кого? — винительный падеж.||3
+Грамматика|Какой род у слова «окно»?|средний;мужской;женский;общий|0|Окно — оно, средний род.||3
+Орфография|В каком слове есть приставка?|написал;нож;ночь;носок|0|На- — приставка.||3
+Речь|Из каких частей состоит текст?|начало, основная часть, концовка;рифма и ритм;только заголовок;слоги и звуки|0|Это основные части текста.||3
+Орфография|Какое слово написано верно?|лестница;лесница;лестнитса;лесьница|0|Т в слове «лестница» не произносится, но пишется.||3
+Орфография|Как пишется окончание: «Мы идём к рек_»?|е;и;у;ю|0|К реке — дательный падеж 1 склонения.||4
+Грамматика|К какому склонению относится слово «земля»?|I;II;III;не склоняется|0|Женский род на -я — I склонение.||4
+Орфография|В каком слове пишется мягкий знак?|ночь;нож;луч;врач|0|Существительные жен. рода на шипящую пишутся с ь.||4
+Речь|Что такое изложение?|пересказ текста своими словами;сочинение по картине;диктант;список слов|0|Изложение — пересказ.||4
+Лексика|Слово «лист» (дерева и бумаги) — это|многозначное слово;антоним;синоним;фразеологизм|0|Одно слово с несколькими значениями.||5
+Грамматика|К какой части речи относится слово «читать»?|глагол;существительное;наречие;союз|0|Отвечает на вопрос «что делать?».||5
+Лексика|Корень слова «водяной»|вод;водя;яной;воды|0|Корень — общая часть родственных слов вода, водный.||5
+Пунктуация|Какой знак ставится перед прямой речью после слов автора?|двоеточие;тире;точка с запятой;ничего|0|Он сказал: «Пойдём».||5
+Грамматика|В каком падеже слово «пяти» в сочетании «о пяти»?|предложный;родительный;дательный;винительный|0|О ком? о чём? — предложный падеж.||6
+Орфография|Какая соединительная гласная в слове пар_ход?|о;е;а;и|0|После твёрдой основы пишется о.||6
+Грамматика|Какое слово — притяжательное прилагательное?|мамин;добрый;стеклянный;синий|0|Отвечает на вопрос «чей?».||6
+Орфография|Как пишется: «Он пришёл (своевременно)»?|вовремя;во время;в время;во-время|0|Наречие вовремя пишется слитно.||7
+Грамматика|На какой вопрос отвечает деепричастие?|что делая? что сделав?;какой?;где?;когда?|0|Деепричастие — добавочное действие.||7
+Орфография|Суффикс причастия: чита_щий|ю;у;а;я|0|От глагола I спряжения: читающий.||7
+Пунктуация|Какое предложение назывное?|Ночь. Улица.;Он идёт.;Мы читаем.;Мне холодно.|0|Назывное предложение называет предмет.||8
+Пунктуация|Как выделяется причастный оборот после существительного?|запятыми;тире;скобками;не выделяется|0|Оборот после определяемого слова обособляется.||8
+Пунктуация|Что такое словосочетание?|слова, связанные по смыслу и грамматически;законченное предложение;целый текст;слог|0|Например, читать книгу.||8
+Пунктуация|Какой знак: «Лес вырубили_ остались пни»?|запятая;двоеточие;тире;точка с запятой|0|Перечисление событий — запятая.||9
+Пунктуация|Какой знак: «Он понял_ ошибся»?|двоеточие;запятая;тире;точка|0|Вторая часть объясняет первую.||9
+Пунктуация|Сколько запятых: «Я знаю что он придёт и что мы поговорим»?|1;2;3;0|0|Запятая только перед первым «что».||9
+Речь|Литературная норма — это|общепринятые правила употребления слов и форм;любое слово;сленг;диалект|0|Нормы закрепляются в словарях.||10
+Лексика|Паронимы — это|слова, близкие по звучанию, но разные по значению;слова с одним значением;противоположные по значению слова;иностранные слова|0|Например, одеть и надеть.||10
+Лексика|Метафора — это|скрытое сравнение;прямое сравнение;преувеличение;повтор слов|0|Например, «золотая осень».||11
+Лексика|Эпитет — это|образное определение;пересказ;вопрос;реплика героя|0|Например, «тихий шёпот».||11
+Речь|Проблема текста — это|вопрос, который поднимает автор;главная мысль автора;название текста;эпиграф|0|Для сочинения важно сформулировать проблему.||11
+Грамматика|Выберите грамматически верный вариант|согласно приказу;согласно приказа;согласно приказом;согласно о приказе|0|Предлог «согласно» требует дательного падежа.||11
+`.trim().split("\n").map(s=>{const[c,q,o,a,x,r,g]=s.split("|");return{c,q,o:o.split(";"),a:+a,x,r,g:+g||5}});
+const gpool=c=>BANK.filter(q=>(c==="*"||q.c===c)&&(!G||q.g<=G));
+const shuffle=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+const pref=a=>shuffle(a).sort((x,y)=>(G&&Math.abs(G-y.g)<=1?1:0)-(G&&Math.abs(G-x.g)<=1?1:0));
+const prep=q=>{const idx=shuffle(q.o.map((_,i)=>i));return{...q,o:idx.map(i=>q.o[i]),a:idx.indexOf(q.a)}};
+let QZ=[],qi=0,qsc=0,done=false;
+function startQ(list,title,col){QZ=list;qi=0;qsc=0;$("#qrun").style.setProperty("--c",col);$("#qrun").dataset.t=title;$("#qpick").classList.add("hide");$("#qrun").classList.remove("hide");showQ()}
+function showQ(){
+  if(qi>=QZ.length){$("#qmeta").textContent=$("#qrun").dataset.t;$("#qtext").textContent=`Результат: ${qsc} из ${QZ.length}`;$("#qopts").innerHTML="";
+    $("#qexp").textContent=qsc===QZ.length?"Отлично!":"Правила, в которых были ошибки, появятся во вкладке «Профиль».";$("#qnext").style.display="none";return}
+  const c=QZ[qi];done=false;$("#qnext").style.display="";
+  $("#qmeta").textContent=`${$("#qrun").dataset.t} · вопрос ${qi+1} из ${QZ.length}`;$("#qtext").textContent=c.q;$("#qexp").textContent="";
+  $("#qnext").disabled=true;$("#qnext").textContent=qi===QZ.length-1?"Завершить":"Дальше";
+  $("#qopts").innerHTML=c.o.map((t,i)=>`<button class="opt" data-i="${i}">${esc(t)}</button>`).join("")}
+$("#qopts").onclick=e=>{const i=e.target.dataset.i;if(i==null||done)return;done=true;
+  const c=QZ[qi],ok=+i===c.a;if(ok)qsc++;if(c.r)rec(c.r,ok);rect(c.c,c.t||"Общий тест раздела",ok);commit();
+  [...$("#qopts").children].forEach((b,j)=>{if(j===c.a)b.classList.add("ok");else if(j===+i)b.classList.add("bad")});
+  $("#qexp").textContent=(ok?"Верно. ":"Неверно. ")+(c.x||"");$("#qnext").disabled=false};
+$("#qnext").onclick=()=>{qi++;showQ()};
+$("#qback").onclick=()=>{$("#qrun").classList.add("hide");$("#qpick").classList.remove("hide")};
+const QC=[...new Set(BANK.map(q=>q.c))];
+function drawTiles(){$("#qtiles").innerHTML=QC.map(c=>`<button class="tile tint" style="--c:${COL[c]}" data-c="${c}">${icon(c)}<b>${c}</b><span>${gpool(c).length} вопросов</span></button>`).join("")+`<button class="tile tint" style="--c:#7a7f8c" data-c="*"><b>${G?G+" класс: всё вперемешку":"Все темы вперемешку"}</b><span>10 вопросов</span></button>`}
+$("#qtiles").onclick=e=>{const b=e.target.closest("button");if(!b)return;const c=b.dataset.c;
+  let P=gpool(c);if(P.length<3)P=BANK.filter(q=>c==="*"||q.c===c);const pool=c==="*"?pref(P).slice(0,10):shuffle(P);
+  startQ(pool.map(prep),c==="*"?"Все темы":c,c==="*"?"#7a7f8c":COL[c])};
+async function topicQuiz(i){
+  const l=LESSONS[i],col=COL[l.c],run=$("#qrun");
+  document.querySelector('nav button[data-t="quiz"]').click();
+  run.style.setProperty("--c",col);run.dataset.t=l.t;$("#qpick").classList.add("hide");run.classList.remove("hide");
+  $("#qmeta").textContent=l.t;$("#qtext").textContent="Готовлю вопросы…";$("#qexp").textContent="";$("#qnext").style.display="none";
+  $("#qopts").innerHTML='<div class="sk" style="width:90%"></div><div class="sk" style="width:70%"></div><div class="sk" style="width:80%"></div>';
+  const local=()=>startQ(shuffle(gpool(l.c).length>2?gpool(l.c):BANK.filter(q=>q.c===l.c)).slice(0,6).map(prep),l.t+" · вопросы раздела",col);
+  if(busy||!gate())return local();
+  busy=true;
+  try{
+    const d=await sample.json('Составь 5 вопросов с выбором ответа по теме русского языка «'+l.t+'» ('+l.d+'). Уровень: '+(G||l.g)+' класс. Ответь только JSON: {"questions":[{"q":"вопрос","o":["вариант","вариант","вариант","вариант"],"a":0,"x":"краткое пояснение"}]}, где a — индекс верного ответа от 0 до 3.',{cache:false});
+    const qs=(d.questions||[]).filter(q=>q&&q.q&&Array.isArray(q.o)&&q.o.length>=2&&Number.isInteger(q.a)&&q.a>=0&&q.a<q.o.length);
+    if(!qs.length)throw 0;startQ(qs.map(q=>prep({...q,c:l.c,t:l.t})),l.t,col);
+  }catch(e){local()}
+  busy=false}
+
+// chat
+let hist=[],busy=false,sample=null;
+["Проверь моё предложение","Объясни разницу между «в» и «на»","Дай мини-диктант","Поговорим о погоде"].forEach(t=>{
+  const b=document.createElement("button");b.textContent=t;b.onclick=()=>ask(t);$("#chips").appendChild(b)});
+function sys(){return `Ты дружелюбный репетитор русского языка как иностранного. Уровень ученика: ${$("#lvl").value}. Класс ученика: ${G||"не указан"}, объясняй в рамках школьной программы этого класса. Объясняй на ${$("#elang").value} языке(ах), примеры давай на русском. Если ученик пишет по-русски с ошибками, вежливо исправь и коротко объясни правило. Отвечай кратко (до 150 слов), в конце предложи одно небольшое упражнение. Не используй markdown-разметку. Если ученик написал русский текст или решил задание, в самом конце добавь служебную строку вида [[R:tsya=ok,vowel=bad]] для правил tsya, vowel, zhishi, nn, ne, которые встретились в тексте ученика (ok верно, bad ошибка). Если таких правил нет, строку не добавляй.`}
+function add(cls,text){const d=document.createElement("div");d.className="msg "+cls;d.textContent=text;$("#log").appendChild(d);$("#log").scrollTop=1e9;return d}
+function greet(){hist=[];$("#log").innerHTML="";add("a","Здравствуйте! Я ваш репетитор по русскому языку. Выберите уровень, задайте вопрос или напишите предложение — я проверю его.")}
+greet();
+$("#reset").onclick=greet;
+async function ask(text){
+  text=(text||"").trim();if(!text||busy)return;
+  if(!gate())return;
+  busy=true;$("#go").disabled=true;add("u",text);hist.push({role:"user",content:text});$("#inp").value="";
+  const out=add("a","…");
+  const msgs=hist.map((m,i)=>i===0?{role:m.role,content:sys()+"\n\nСообщение ученика: "+m.content}:m);
+  try{
+    const r=await sample(msgs,{cache:false,onText:({text})=>{out.textContent=text.split("[[R:")[0].trim();$("#log").scrollTop=1e9}});
+    out.textContent=r.text.split("[[R:")[0].trim();hist.push({role:"assistant",content:r.text});const tg=r.text.match(/\[\[R:([^\]]*)\]\]/);if(tg){tg[1].split(",").forEach(x=>{const[i,v]=x.split("=");if(v)rec(i.trim(),v.trim()==="ok")});commit()}
+  }catch(e){
+    out.textContent=e&&e.code==="nokey"?"Добавьте ключ ИИ-провайдера во вкладке «Профиль».":e&&e.code==="api"?apiMsg(e.status):"Не получилось получить ответ. Попробуйте ещё раз.";
+    hist.pop();
+  }
+  busy=false;$("#go").disabled=false;
+}
+$("#go").onclick=()=>ask($("#inp").value);
+$("#inp").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();ask($("#inp").value)}};
+// ---- профиль, правила, рукопись ----
+const RULES=[
+ {id:"tsya",n:"-тся / -ться",h:"Что делает? — «-тся». Что делать? — «-ться».",b:[["Он хорошо учи___ в школе.","тся"],["Мы хотим встрети___ завтра.","ться"],["Она часто смея___.","тся"]]},
+ {id:"vowel",n:"Безударные гласные",h:"Измените слово, чтобы сомнительная гласная стала ударной.",b:[["в___да́ (воды́)","о"],["тр___ва́ (тра́вы)","а"],["л___сно́й (лес)","е"]]},
+ {id:"zhishi",n:"жи–ши",h:"После ж и ш всегда пишется «и», а не «ы».",b:[["ж___вот","и"],["маш___на","и"],["ш___рокий","и"]]},
+ {id:"nn",n:"Н и НН в прилагательных",h:"Стеклянный, оловянный, деревянный — исключения (нн); серебряный, кожаный — одна н.",b:[["стекля___ый","нн"],["серебря___ый","н"],["деревя___ый","нн"]]},
+ {id:"ne",n:"НЕ с глаголами",h:"Обычно раздельно; слитно, если глагол без «не» не употребляется.",b:[["«не знать» — слитно или раздельно?","раздельно"],["«ненавидеть» — слитно или раздельно?","слитно"],["«не любить» — слитно или раздельно?","раздельно"]]}
+];
+let uid=null,ref=null,C={},lastCall=0,pmsg="",photo=null;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function note(t){$("#chatnote").textContent=t;$("#hwnote").textContent=t}
+function gate(){
+  if(!sample){note("ИИ доступен только при открытии страницы в Claude.");return false}
+  if(!uid){note("ИИ доступен только после входа.");return false}
+  if(!hasKey()){note("Добавьте ключ ИИ-провайдера во вкладке «Профиль».");return false}
+  const n=Date.now();if(n-lastCall<4000){note("Слишком часто. Подождите несколько секунд.");return false}
+  lastCall=n;note("");return true}
+function rscore(id){const c=C[id];if(!c)return null;return Math.round((1+4*c.ok/(c.ok+c.bad))*2)/2}
+function save(){if(!uid)return;const d={c:C,t:T,x:X};try{localStorage.setItem("prof_"+uid,JSON.stringify(d))}catch(e){}APP.push(d)}
+function rec(id,ok){if(!uid||!RULES.some(r=>r.id===id))return;const c=C[id]||(C[id]={ok:0,bad:0});c[ok?"ok":"bad"]++}
+function commit(){save();renderProf()}
+function bump(id,d){rec(id,d>0);commit()}
+let T={};const OPEN=new Set();
+const sc=o=>Math.round((1+4*o.ok/(o.ok+o.bad))*2)/2;
+function rect(f,t,ok){if(!uid||!f)return;const g=T[f]||(T[f]={}),o=g[t]||(g[t]={ok:0,bad:0});o[ok?"ok":"bad"]++}
+function items(f){const L=[];
+  if(f==="Орфография")RULES.filter(r=>C[r.id]).forEach(r=>L.push({n:r.n,s:rscore(r.id),h:r.h,id:r.id}));
+  Object.entries(T[f]||{}).forEach(([n,o])=>L.push({n,s:sc(o),h:o.ok+" верно, ошибок: "+o.bad}));
+  return L.sort((a,b)=>a.s-b.s)}
+function renderProf(){
+  const fs=Object.keys(COL).map(f=>[f,items(f)]).filter(x=>x[1].length);
+  $("#pbox").innerHTML=(pmsg?`<div class="card ex">${esc(pmsg)}</div>`:"")+(fs.length?
+   '<p class="meta">Темы лежат в папках. Оценка от 1 до 5, слабые места (меньше 4) показаны первыми.</p>'+fs.map(([f,L])=>{
+     const avg=(L.reduce((a,x)=>a+x.s,0)/L.length).toFixed(1),weak=L.filter(x=>x.s<4).length;
+     return `<details class="folder tint" data-f="${f}" style="--c:${COL[f]}"${OPEN.has(f)?" open":""}><summary><span style="display:flex;gap:10px;align-items:center">${icon(f)}${f}</span><span class="meta">${L.length} · ср. ${avg}${weak?" · слабых: "+weak:""}</span></summary>`+
+      L.map(x=>`<div class="frow"><div><b>${esc(x.n)}</b> <span class="meta">${x.s} / 5</span><br><span class="meta">${esc(x.h||"")}</span></div>`+(x.id&&x.s<4?`<div><button class="btn" data-fix="${x.id}">Исправить: вставить пропуски</button><div id="fx-${x.id}"></div></div>`:"<div></div>")+`<div class="bar5"><i style="width:${x.s*20}%"></i></div></div>`).join("")+`</details>`}).join("")
+   :'<div class="card"><h3>Пока пусто</h3><p>Папки с темами появятся здесь после тестов, диктантов, общения с репетитором и проверки рукописи.</p></div>');
+  $("#pbox").querySelectorAll("details").forEach(d=>{d.ontoggle=()=>{d.open?OPEN.add(d.dataset.f):OPEN.delete(d.dataset.f)}});
+}
+$("#pbox").onclick=e=>{
+  const f=e.target.dataset.fix,c=e.target.dataset.chk;
+  if(f){const r=RULES.find(x=>x.id===f);
+    $("#fx-"+f).innerHTML=r.b.map(x=>`<p>${esc(x[0])}<br><input data-a="${esc(x[1])}" style="font:inherit;padding:6px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)"></p>`).join("")+`<button class="btn alt" data-chk="${f}">Проверить</button>`}
+  if(c){const ins=[...$("#fx-"+c).querySelectorAll("input")];let bad=0;
+    ins.forEach(i=>{const ok=i.value.trim().toLowerCase()===i.dataset.a;if(!ok)bad++;rec(c,ok)});
+    pmsg=bad?"Ошибок: "+bad+". Правильные ответы: "+ins.map(i=>i.dataset.a).join(", ")+".":"Всё верно!";
+    commit()}
+};
+// рукописный ввод и фото тетради
+async function loadPhoto(f){if(!f)return;
+  try{const bm=await createImageBitmap(f),k=Math.min(1,1600/Math.max(bm.width,bm.height)),c=document.createElement("canvas");
+    c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(bm,0,0,c.width,c.height);
+    photo=await new Promise(r=>c.toBlob(r,"image/jpeg",.85));$("#prev").src=URL.createObjectURL(photo);$("#prev").classList.remove("hide");$("#hwout").classList.add("hide");note("")}
+  catch(err){photo=null;note("Не удалось открыть фото.")}}
+["ph","phc"].forEach(id=>$("#"+id).onchange=e=>{const f=e.target.files[0];e.target.value="";loadPhoto(f)});
+$("#hcam").onclick=()=>$("#phc").click();$("#hgal").onclick=()=>$("#ph").click();
+$("#cclr").onclick=()=>{photo=null;$("#prev").classList.add("hide");$("#hwout").classList.add("hide");$("#htxt").value="";note("")};
+$("#hcopy").onclick=async()=>{const t=$("#htxt").value;if(!t)return;try{await navigator.clipboard.writeText(t)}catch(e){$("#htxt").select();document.execCommand("copy")}toast("Скопировано 📋")};
+$("#chw").onclick=async()=>{
+  if(!photo){note("Сначала сделайте фото или выберите файл.");return}
+  if(busy||!gate())return;
+  const lim=await sample.limits().catch(()=>({}));
+  if(!lim.images){note("Выбранный ИИ не читает изображения. Выберите Gemini, Claude или OpenAI во вкладке «Профиль».");return}
+  busy=true;$("#chw").disabled=true;note("Распознаю…");
+  try{
+    const blob=photo;
+    const d=await sample.json('Ты работаешь как программа распознавания (OCR), а не как корректор. Перепиши рукописный текст с изображения буква в букву так, как он написан. НЕ исправляй орфографию, пунктуацию, регистр букв и опечатки: сохрани все ошибки, лишние и пропущенные буквы, неверные окончания, слитное и раздельное написание. Ничего не добавляй и не пропускай. Если буква совсем неразборчива, поставь «?». Ответь только JSON: {"text":"..."}. Если текста нет, верни {"text":""}.',{images:[blob],cache:false});
+    $("#htxt").value=d.text||"";$("#hres").innerHTML="";$("#hwout").classList.remove("hide");
+    note(d.text?"Проверьте распознанный текст, при необходимости исправьте его и нажмите «Проверить ошибки».":"Текст не найден.");
+  }catch(e){note(e&&e.code==="nokey"?"Добавьте ключ ИИ-провайдера во вкладке «Профиль».":"Не удалось распознать. Попробуйте ещё раз.")}
+  busy=false;$("#chw").disabled=false;
+};
+$("#hchk").onclick=async()=>{
+  const t=$("#htxt").value.trim();if(!t||busy||!gate())return;
+  busy=true;$("#hchk").disabled=true;note("Проверяю…");
+  try{
+    const d=await sample.json('Это русский текст ученика: «'+t.slice(0,1500)+'». Найди орфографические ошибки и перечисли правила, применённые верно. Правила: tsya (-тся/-ться), vowel (безударные гласные), zhishi (жи-ши), nn (н/нн в прилагательных), ne (НЕ с глаголами), other. Ответь только JSON: {"errors":[{"wrong":"...","right":"...","rule":"id","why":"кратко по-русски"}],"correct":["id"]}.',{cache:false});
+    const er=Array.isArray(d.errors)?d.errors:[],okr=Array.isArray(d.correct)?d.correct:[];
+    $("#hres").innerHTML=er.length?"<h3>Ошибки</h3>"+er.map(x=>`<p>${esc(x.wrong)} → <b>${esc(x.right)}</b><br><span class="meta">${esc(x.why||"")}</span></p>`).join(""):"<p>Ошибок не найдено.</p>";
+    er.forEach(x=>rec(x.rule,false));[...new Set(okr)].forEach(id=>rec(id,true));commit();note("");
+  }catch(e){note(e&&e.code==="nokey"?"Добавьте ключ ИИ-провайдера во вкладке «Профиль».":"Не удалось проверить. Попробуйте ещё раз.")}
+  busy=false;$("#hchk").disabled=false;
+};
+function errmsg(e){const c=(e&&e.code)||"";return c.includes("invalid-credential")?"Неверная почта или пароль":c.includes("email-already")?"Эта почта уже зарегистрирована":c.includes("weak-password")?"Пароль слишком короткий (от 6 символов)":c.includes("invalid-email")?"Некорректная почта":c==="unverified"?"Почта не подтверждена. Введите код из письма.":c==="bad-code"?"Неверный или просроченный код":c==="too-many"?"Слишком много попыток, подождите несколько минут":c==="noconfig"?"Не заполнен файл config.js (адрес и ключ Supabase)":c==="server"?"Сервис недоступен. Проверьте интернет и повторите":"Ошибка входа, попробуйте ещё раз"}
+const b64=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result.split(",")[1]);f.readAsDataURL(b)});
+function makeSample(){
+  const s=async(msgs,o)=>{const t=await APP.ai({messages:msgs});if(o&&o.onText)o.onText({text:t});return{text:t}};
+  s.json=async(p,o)=>{const im=o&&o.images&&o.images[0],t=await APP.ai(im?{prompt:p,image:{type:im.type||"image/png",data:await b64(im)}}:{messages:[{role:"user",content:p}]});return JSON.parse(t.slice(t.indexOf("{"),t.lastIndexOf("}")+1))};
+  s.limits=async()=>({images:!!activeProv().vision});return s}
+function start(){
+  sample=makeSample();const gt=$("#gate");
+  APP.onUser(u=>{
+    uid=u?u.uid:null;
+    if(u){const d=APP.loadAll(uid);C=d.c||{};T=d.t||{};X=Object.assign(X,d.x||{});PR=prLoad(uid);gt.style.display="none"}
+    else{C={};T={};PR=null;gt.style.display="flex";$("#gmsg").textContent="Войдите или создайте аккаунт"}
+    try{renderProf();renderStats();renderProvs()}catch(e){}
+  });
+  const go=f=>async()=>{$("#gmsg").textContent="…";try{await f()}catch(e){$("#gmsg").textContent=errmsg(e)}};
+  $("#bin").onclick=go(()=>APP.signIn($("#em").value.trim(),$("#pw").value).catch(e=>{if(e.code==="unverified")showCode();throw e}));
+  $("#bup").onclick=go(async()=>{await APP.signUp($("#em").value.trim(),$("#pw").value);showCode("Мы отправили код на почту. Введите его ниже. Если письма нет, проверьте спам; возможно, адрес уже зарегистрирован, тогда нажмите «Войти».")});
+  const showCode=m=>{["cd","bcd","bre"].forEach(i=>$("#"+i).classList.remove("hide"));if(m)$("#gmsg").textContent=m;$("#cd").focus()};
+  $("#bcd").onclick=go(()=>APP.verify($("#em").value.trim(),$("#cd").value.trim()));
+  $("#bre").onclick=go(async()=>{await APP.resend($("#em").value.trim());$("#gmsg").textContent="Новый код отправлен. Проверьте почту, в том числе спам."});
+  $("#out").onclick=()=>{$("#spanel").classList.add("hide");APP.out()};
+}
+const thm=$("#thm");thm.checked=document.documentElement.dataset.theme==="dark";
+thm.onchange=()=>{const n=thm.checked?"dark":"light";document.documentElement.dataset.theme=n;try{localStorage.setItem("th",n)}catch(e){}};
+const FONTS={"Rubik":"Rubik","Nunito":"Nunito","Montserrat":"Montserrat","PT Sans":"PT+Sans","Manrope":"Manrope","Comfortaa":"Comfortaa","Lora":"Lora","Merriweather":"Merriweather"};
+function setFont(n){let l=document.getElementById("fl");if(!l){l=document.createElement("link");l.id="fl";l.rel="stylesheet";document.head.appendChild(l)}
+  l.onload=placeInd;l.href="https://fonts.googleapis.com/css2?family="+FONTS[n]+":wght@400;600;700&display=swap&subset=cyrillic";
+  const serif=n==="Lora"||n==="Merriweather";document.documentElement.style.setProperty("--font",'"'+n+'",'+(serif?"Georgia,serif":"system-ui,sans-serif"));
+  try{localStorage.setItem("fn",n)}catch(e){}}
+let fn="Rubik";try{fn=localStorage.getItem("fn")||fn}catch(e){}if(!FONTS[fn])fn="Rubik";
+$("#fsel").innerHTML=Object.keys(FONTS).map(f=>`<option${f===fn?" selected":""}>${f}</option>`).join("");
+$("#fsel").onchange=e=>setFont(e.target.value);setFont(fn);
+const sp=$("#spanel"),gear=$("#gear");
+const closeS=()=>{sp.classList.add("hide");gear.setAttribute("aria-expanded","false")};
+gear.onclick=e=>{e.stopPropagation();const hid=sp.classList.toggle("hide");gear.setAttribute("aria-expanded",String(!hid))};
+document.addEventListener("click",e=>{if(!e.target.closest(".setwrap"))closeS()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeS()});
+// практика: диктант, текст в речь, скороговорки
+const DICT=[["Я иду в школу.","",1],["Мама мыла раму.","",1],["Шарик живёт в будке.","",1],["У нас в классе новая парта.","",2],["Дети играют во дворе.","",2],["В лесу растёт высокая трава.","vowel",2],["Я не знаю этого человека.","ne",2],["Весной в нашем саду расцвели яблони и вишни.","",3],["Он хорошо учится в школе.","tsya",4],["Мы хотим встретиться завтра.","tsya",4],["Жизнь прекрасна, когда рядом друзья.","zhishi",5],["Мама сказала: «Приходи пораньше».","",5],["Из стеклянного стакана пили воду.","nn",6],["Вчера мы ходили в театр, а потом гуляли по набережной.","",6],["Осенью дни становятся короче, а ночи длиннее.","",6],["Улыбаясь, девочка протянула мне цветок.","",7],["К сожалению, поезд опоздал на час.","",8],["Книга, прочитанная мной вчера, оказалась увлекательной.","",8],["Когда стемнело, мы вернулись домой, и все уснули.","",9],["Он понял: дальше молчать нельзя.","",9],["Язык — это не только средство общения, но и хранитель культуры.","",10],["Метафора, как и эпитет, делает речь образной.","",11]];
+const TW=["Карл у Клары украл кораллы, а Клара у Карла украла кларнет.","На дворе трава, на траве дрова.","Шла Саша по шоссе и сосала сушку.","Ехал Грека через реку, видит Грека — в реке рак.","От топота копыт пыль по полю летит.","Тридцать три корабля лавировали, лавировали, да не вылавировали.","Всех скороговорок не перескороговоришь.","Расскажите про покупки. Про какие про покупки? Про покупки, про покупки, про покупочки мои."];
+let DL=DICT.filter(x=>!G||x[2]<=G),di=0,voice="";
+const TTS="speechSynthesis" in window,rv=()=>TTS?speechSynthesis.getVoices().filter(v=>/^ru/i.test(v.lang)):[];
+function speak(t,rate){if(!TTS)return false;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="ru-RU";u.rate=rate||1;
+  const v=rv().find(x=>!voice||x.name===voice)||rv()[0];if(v)u.voice=v;speechSynthesis.speak(u);return true}
+function fillV(){const v=rv();$("#tvoice").innerHTML=v.map(x=>`<option>${esc(x.name)}</option>`).join("")||"<option value=''>системный</option>";
+  $("#tnote").textContent=v.length?"":"Русский голос в браузере не найден, звук может не работать."}
+if(TTS){fillV();speechSynthesis.onvoiceschanged=fillV}
+$("#pmodes").onclick=e=>{const m=e.target.dataset.m;if(!m)return;if(TTS)speechSynthesis.cancel();
+  [...$("#pmodes").children].forEach(b=>b.classList.toggle("on",b===e.target));["dict","tts","twist"].forEach(x=>$("#m-"+x).classList.toggle("hide",x!==m))};
+const cur=()=>DL[di%DL.length];
+const nosp=()=>{$("#dmeta").textContent="Озвучка не поддерживается в этом браузере."};
+function dnew(){di=Math.floor(Math.random()*DL.length);$("#dtxt").value="";$("#dres").innerHTML=""}
+$("#dplay").onclick=()=>{if(!speak(cur()[0],1))nosp()};
+$("#dslow").onclick=()=>{if(!speak(cur()[0],.6))nosp()};
+$("#dnext").onclick=()=>{dnew();if(!speak(cur()[0],1))nosp()};
+$("#dshow").onclick=()=>{$("#dres").innerHTML=`<p>${esc(cur()[0])}</p>`};
+function diffW(a,b){const n=a.length,m=b.length,d=Array.from({length:n+1},()=>Array(m+1).fill(0));
+  for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)d[i][j]=a[i]===b[j]?d[i+1][j+1]+1:Math.max(d[i+1][j],d[i][j+1]);
+  let i=0,j=0;const o=[];while(i<n&&j<m){if(a[i]===b[j]){o.push([a[i],1]);i++;j++}else if(d[i+1][j]>=d[i][j+1]){o.push([a[i],0]);i++}else j++}
+  while(i<n)o.push([a[i++],0]);return o}
+$("#dchk").onclick=()=>{
+  const a=cur()[0].split(/\s+/),b=$("#dtxt").value.trim().split(/\s+/).filter(Boolean);if(!b.length)return;
+  const d=diffW(a,b),okc=d.filter(x=>x[1]).length,ok=okc===a.length&&b.length===a.length;
+  $("#dres").innerHTML="<p>"+d.map(x=>x[1]?`<span style="color:var(--ok)">${esc(x[0])}</span>`:`<span style="color:var(--bad);text-decoration:underline wavy">${esc(x[0])}</span>`).join(" ")+`</p><p class="meta">${ok?"Всё верно!":"Верных слов: "+okc+" из "+a.length+(b.length>a.length?". В вашем тексте есть лишние слова.":".")}</p>`;
+  if(cur()[1])rec(cur()[1],ok);if(DT)rect(DT.c,DT.t,ok);else rect("Орфография","Диктант",ok);commit();sfx(ok);if(ok){addXP(20);confetti()}};
+$("#dai").onclick=async()=>{
+  if(busy)return;if(!gate()){$("#dmeta").textContent=$("#chatnote").textContent;return}
+  busy=true;$("#dmeta").textContent="Придумываю диктант…";
+  try{const d=await sample.json('Придумай 5 предложений для диктанта по русскому языку (для ученика '+(G||5)+' класса) на разные орфографические и пунктуационные правила. Ответь только JSON: {"sentences":["..."]}',{cache:false});
+    const s=(d.sentences||[]).filter(x=>typeof x==="string"&&x.length>5);if(!s.length)throw 0;
+    DL=s.map(x=>[x,""]);DT=null;dnew();$("#dmeta").textContent="Диктант от ИИ: "+s.length+" предложений. Нажмите «Прослушать».";
+  }catch(e){$("#dmeta").textContent="Не удалось придумать диктант."}
+  busy=false};
+$("#tplay").onclick=()=>{const t=$("#ttxt").value.trim();if(!t)return;voice=$("#tvoice").value;if(!speak(t,+$("#trate").value))$("#tnote").textContent="Озвучка не поддерживается в этом браузере."};
+$("#tstop").onclick=()=>{if(TTS)speechSynthesis.cancel()};
+$("#twgrid").innerHTML=TW.map((t,i)=>`<div class="card tint" style="--c:${COL["Фонетика"]}"><p style="color:var(--ink)">${t}</p><button class="btn" data-s="${i}">▶ Прослушать</button> <button class="btn alt" data-s="${i}" data-r=".6">🐢</button></div>`).join("");
+$("#twgrid").onclick=e=>{const i=e.target.dataset.s;if(i==null)return;speak(TW[i],e.target.dataset.r?+e.target.dataset.r:1)};
+$("#rmodal").onclick=e=>{const a=e.target.dataset.a,i=+$("#rmodal").dataset.i;
+  if(e.target.id==="rmodal"||e.target.id==="rx")$("#rmodal").classList.add("hide");
+  else if(a==="dict"){$("#rmodal").classList.add("hide");topicDict(i)}
+  else if(a==="regen"){openRule(i,true)}
+  else if(a==="test"){$("#rmodal").classList.add("hide");topicQuiz(i)}else if(a==="build"){$("#rmodal").classList.add("hide");topicBuild(i)}else if(a==="gap"){$("#rmodal").classList.add("hide");topicGap(i)}};
+document.addEventListener("keydown",e=>{if(e.key==="Escape")$("#rmodal").classList.add("hide")});
+$("#gchips").innerHTML='<span class="meta" style="align-self:center">Класс:</span>'+Array.from({length:12},(_,i)=>`<button data-g="${i}">${i?i:"Все"}</button>`).join("");
+function setGrade(n){G=n;try{localStorage.setItem("gr",String(n))}catch(e){}
+  $("#gchips").querySelectorAll("button").forEach(b=>b.classList.toggle("on",+b.dataset.g===G));
+  showL();drawTiles();DL=DICT.filter(x=>!G||x[2]<=G);if(!DL.length)DL=DICT.slice();di=0;DT=null;
+  $("#qgr").textContent=G?G+" класса":"всех классов"}
+$("#gchips").onclick=e=>{const g=e.target.dataset.g;if(g!=null)setGrade(+g)};
+setGrade(G);
+// ---- игровые механики: XP, серия, сердечки, новые упражнения ----
+var X={xp:0,streak:0,last:"",day:"",dxp:0},SND=true,DT=null;try{SND=localStorage.getItem("snd")!=="0"}catch(e){}
+const dstr=d=>new Date(d).toISOString().slice(0,10),lvl=x=>Math.floor(x/100)+1;
+function renderStats(){const t=dstr(Date.now()),y=dstr(Date.now()-864e5),st=(X.last===t||X.last===y)?X.streak:0,d=X.day===t?X.dxp:0;
+  $("#stk").textContent="🔥 "+st;$("#sxp").textContent="⭐ "+X.xp+" XP · ур. "+lvl(X.xp);$("#lvb").style.width=(X.xp%100)+"%";$("#sgl").textContent="🎯 "+Math.min(d,50)+"/50"+(d>=50?" ✓":"")}
+function addXP(n){const t=dstr(Date.now()),y=dstr(Date.now()-864e5),before=lvl(X.xp);
+  if(X.last!==t){X.streak=X.last===y?X.streak+1:1;X.last=t}
+  if(X.day!==t){X.day=t;X.dxp=0}
+  X.xp+=n;X.dxp+=n;renderStats();save();toast("+"+n+" XP ⭐");
+  if(lvl(X.xp)>before){confetti();$("#sxp").classList.add("pulse");setTimeout(()=>$("#sxp").classList.remove("pulse"),700)}}
+let actx=null;
+function beep(f,d,ty,v){if(!SND)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.type=ty||"sine";o.frequency.value=f;g.gain.value=v||.08;o.connect(g);g.connect(actx.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,actx.currentTime+d);o.stop(actx.currentTime+d)}catch(e){}}
+function sfx(ok){if(ok){beep(660,.12);setTimeout(()=>beep(880,.16),110)}else beep(180,.28,"sawtooth",.06)}
+function confetti(){const c=document.createElement("div");c.className="cf";const cols=["#3f7be0","#e0573f","#2fa36b","#8a5fd6","#d88e10","#d9578f"];
+  for(let i=0;i<46;i++){const e=document.createElement("i");e.style.left=Math.random()*100+"%";e.style.background=cols[i%6];e.style.animationDelay=Math.random()*.5+"s";e.style.animationDuration=1.4+Math.random()*1.2+"s";c.appendChild(e)}
+  document.body.appendChild(c);setTimeout(()=>c.remove(),3200)}
+$("#snd").checked=SND;$("#snd").onchange=e=>{SND=e.target.checked;try{localStorage.setItem("snd",SND?"1":"0")}catch(err){}};
+// тест с сердечками и прогрессом
+let hearts=5;
+function startQ(list,title,col){QZ=list;qi=0;qsc=0;hearts=5;$("#qrun").style.setProperty("--c",col);$("#qrun").dataset.t=title;$("#qpick").classList.add("hide");$("#qrun").classList.remove("hide");showQ()}
+function showQ(){
+  const T0=$("#qrun").dataset.t;$("#qpb").style.width=Math.min(100,qi/QZ.length*100)+"%";
+  if(qi>=QZ.length||hearts<=0){const dead=hearts<=0;$("#qmeta").textContent=T0;$("#qtext").textContent=dead?"Сердечки закончились 💔":`Результат: ${qsc} из ${QZ.length}`;$("#qopts").innerHTML="";
+    $("#qexp").className="fb "+(dead?"bad":"ok");$("#qexp").textContent=dead?"Загляните в схему темы и попробуйте ещё раз.":(qsc===QZ.length?"Отлично, без ошибок! +20 XP":"Ошибки попадут в профиль и помогут подтянуть слабые правила.");
+    $("#qnext").style.display="none";if(!dead&&qsc>=Math.ceil(QZ.length*.8)){addXP(qsc===QZ.length?20:10);confetti()}return}
+  const c=QZ[qi];done=false;$("#qnext").style.display="";
+  $("#qmeta").textContent=`${T0} · вопрос ${qi+1} из ${QZ.length} · ${"❤️".repeat(hearts)}`;$("#qtext").textContent=c.q;$("#qexp").className="meta";$("#qexp").textContent="";
+  $("#qnext").disabled=true;$("#qnext").textContent=qi===QZ.length-1?"Завершить":"Дальше";
+  $("#qopts").innerHTML=c.o.map((t,i)=>`<button class="opt" data-i="${i}">${esc(t)}</button>`).join("")}
+$("#qopts").onclick=e=>{const i=e.target.dataset.i;if(i==null||done)return;done=true;
+  const c=QZ[qi],ok=+i===c.a;if(ok){qsc++;addXP(10)}else hearts--;sfx(ok);
+  if(c.r)rec(c.r,ok);rect(c.c,c.t||"Общий тест раздела",ok);commit();
+  [...$("#qopts").children].forEach((b,j)=>{if(j===c.a)b.classList.add("ok");else if(j===+i)b.classList.add("bad")});
+  $("#qexp").className="fb "+(ok?"ok":"bad");$("#qexp").textContent=(ok?"Верно! +10 XP. ":"Неверно. ")+(c.x||"");
+  $("#qmeta").textContent=`${$("#qrun").dataset.t} · вопрос ${qi+1} из ${QZ.length} · ${"❤️".repeat(Math.max(0,hearts))}`;$("#qnext").disabled=false};
+$("#qnext").onclick=()=>{qi++;showQ()};
+// диктант по теме
+async function topicDict(i){
+  const l=LESSONS[i];document.querySelector('nav button[data-t="prac"]').click();$("#pmodes").children[0].click();
+  const fallback=()=>{DL=DICT.filter(x=>!G||x[2]<=G);if(!DL.length)DL=DICT.slice();DT=null;dnew();$("#dmeta").textContent="Диктант: нажмите «Прослушать» и напишите услышанное."};
+  $("#dtxt").value="";$("#dres").innerHTML="";$("#dmeta").textContent="Готовлю диктант по теме «"+l.t+"»…";
+  if(busy||!gate())return fallback();
+  busy=true;
+  try{
+    const d=await sample.json('Составь 5 предложений для диктанта на тему «'+l.t+'» ('+l.d+') для ученика '+(G||l.g)+' класса. В каждом предложении должно быть слово или форма на это правило. Ответь только JSON: {"sentences":["..."]}',{cache:false});
+    const s=(d.sentences||[]).filter(x=>typeof x==="string"&&x.length>5);if(!s.length)throw 0;
+    DL=s.map(x=>[x,""]);DT={c:l.c,t:l.t};dnew();$("#dmeta").textContent="Диктант по теме «"+l.t+"». Нажмите «Прослушать».";
+  }catch(e){fallback()}
+  busy=false}
+// собери предложение
+let BS=null,BL=null,BT=null;
+function drawB(){$("#bline").innerHTML=BS.line.map((x,k)=>`<button class="wchip on" data-k="${k}">${esc(x.w)}</button>`).join("")||'<span class="meta">Нажимайте слова ниже по порядку</span>';
+  $("#bbank").innerHTML=BS.bank.map((x,k)=>`<button class="wchip" data-k="${k}">${esc(x.w)}</button>`).join("")}
+function bnew(){const pool=BL&&BL.length?BL:DL.length?DL:DICT,t=pool[Math.floor(Math.random()*pool.length)][0],w=t.split(/\s+/);BS={t,bank:shuffle(w.map(x=>({w:x}))),line:[]};$("#bres").innerHTML="";drawB()}
+$("#bbank").onclick=e=>{const k=e.target.dataset.k;if(k==null)return;BS.line.push(BS.bank.splice(+k,1)[0]);drawB();beep(520,.06)};
+$("#bline").onclick=e=>{const k=e.target.dataset.k;if(k==null)return;BS.bank.push(BS.line.splice(+k,1)[0]);drawB()};
+$("#bchk").onclick=()=>{if(BS.bank.length)return;const ok=BS.line.map(x=>x.w).join(" ")===BS.t;
+  $("#bres").innerHTML=`<div class="fb ${ok?"ok":"bad"}">${ok?"Верно! +10 XP":"Не совсем. Правильно: "+esc(BS.t)}</div>`;sfx(ok);if(ok){addXP(10);confetti()}if(BT){rect(BT.c,BT.t,ok);commit()}};
+$("#bnext").onclick=bnew;
+// найди пары
+const SETS=[{n:"Падежи и вопросы",g:3,p:[["Именительный","кто? что?"],["Родительный","кого? чего?"],["Дательный","кому? чему?"],["Винительный","кого? что?"],["Творительный","кем? чем?"],["Предложный","о ком? о чём?"]]},
+{n:"Синонимы",g:2,p:[["большой","огромный"],["быстро","стремительно"],["красивый","прекрасный"],["смелый","отважный"],["идти","шагать"],["дорога","путь"]]},
+{n:"Антонимы",g:2,p:[["добрый","злой"],["день","ночь"],["горячий","холодный"],["светлый","тёмный"],["начало","конец"],["громкий","тихий"]]},
+{n:"Части речи",g:5,p:[["существительное","кто? что?"],["прилагательное","какой?"],["глагол","что делать?"],["наречие","как?"],["числительное","сколько?"],["местоимение","вместо имени"]]},
+{n:"Состав слова",g:5,p:[["приставка","перед корнем"],["корень","главная часть"],["суффикс","после корня"],["окончание","изменяемая часть"]]},
+{n:"Фразеологизмы",g:6,p:[["бить баклуши","бездельничать"],["водить за нос","обманывать"],["вешать нос","грустить"],["сломя голову","очень быстро"],["как рыба в воде","чувствовать себя свободно"]]}];
+let PS=null;
+function pnew(){const ss=SETS.filter(s=>!G||s.g<=G),s=ss[Math.floor(Math.random()*ss.length)]||SETS[0],p=shuffle(s.p).slice(0,5);PS={p,sel:null,done:0};
+  $("#pmeta").textContent=s.n+": нажмите слово слева, затем пару справа.";
+  $("#pl").innerHTML=shuffle(p).map(x=>`<button class="pitem" data-a="${esc(x[0])}">${esc(x[0])}</button>`).join("");
+  $("#pr").innerHTML=shuffle(p).map(x=>`<button class="pitem" data-b="${esc(x[0])}">${esc(x[1])}</button>`).join("")}
+$("#m-pairs").onclick=e=>{const b=e.target.closest(".pitem");if(!b||b.disabled||!PS)return;
+  if(b.dataset.a!=null){$("#pl").querySelectorAll(".pitem").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");PS.sel=b;return}
+  if(!PS.sel)return;
+  if(PS.sel.dataset.a===b.dataset.b){[PS.sel,b].forEach(x=>{x.classList.remove("sel");x.classList.add("ok");x.disabled=true});PS.sel=null;PS.done++;sfx(true);
+    if(PS.done===PS.p.length){addXP(15);confetti();$("#pmeta").textContent="Отлично! Все пары найдены. +15 XP"}}
+  else{b.classList.add("bad");setTimeout(()=>b.classList.remove("bad"),450);sfx(false)}};
+$("#pnew").onclick=pnew;
+// послушай и выбери
+const LW=[[1,"вода",["вада"]],[1,"молоко",["малако","молако"]],[2,"корова",["карова"]],[2,"жизнь",["жызнь"]],[2,"чаща",["чяща"]],[3,"лестница",["лесница"]],[3,"здравствуйте",["здраствуйте","здравстуйте"]],[4,"солнце",["сонце"]],[4,"карандаш",["корандаш","карондаш"]],[5,"интересный",["интерестный"]],[6,"грамматика",["граматика"]],[7,"чересчур",["черезчур"]],[8,"прекрасный",["прикрасный"]],[9,"преодолеть",["приодолеть"]],[11,"привилегия",["превилегия","привелегия"]]];
+let LC=null;
+function lnew(){const pool=LW.filter(x=>!G||x[0]<=G);LC=pool[Math.floor(Math.random()*pool.length)]||LW[0];
+  $("#lmeta").textContent="Послушайте слово и выберите верное написание.";$("#lres").innerHTML="";
+  $("#lopts").innerHTML=shuffle([LC[1],...LC[2]]).map(w=>`<button class="opt" data-w="${esc(w)}">${esc(w)}</button>`).join("");speak(LC[1],.85)}
+$("#lplay").onclick=()=>{if(LC&&!speak(LC[1],.8))$("#lmeta").textContent="Озвучка не поддерживается в этом браузере."};
+$("#lopts").onclick=e=>{const w=e.target.dataset.w;if(w==null||$("#lres").innerHTML)return;const ok=w===LC[1];e.target.classList.add(ok?"ok":"bad");
+  if(!ok)[...$("#lopts").children].forEach(b=>{if(b.dataset.w===LC[1])b.classList.add("ok")});
+  $("#lres").innerHTML=`<div class="fb ${ok?"ok":"bad"}">${ok?"Верно! +5 XP":"Правильно: "+esc(LC[1])}</div><p><button class="btn" id="lnext">Дальше</button></p>`;
+  sfx(ok);if(ok)addXP(5);rect("Орфография","Слуховой диктант",ok);commit()};
+$("#lres").onclick=e=>{if(e.target.id==="lnext")lnew()};
+$("#pmodes").onclick=e=>{const m=e.target.dataset.m;if(!m)return;if(TTS)speechSynthesis.cancel();
+  [...$("#pmodes").children].forEach(b=>b.classList.toggle("on",b===e.target));
+  ["dict","build","pairs","listen","tts","twist"].forEach(x=>$("#m-"+x).classList.toggle("hide",x!==m));
+  if(m==="build"){if(e.isTrusted){BL=null;BT=null;$("#bmeta").textContent="Соберите предложение из слов: нажимайте слова по порядку."}bnew()}if(m==="pairs")pnew();if(m==="listen")lnew()};
+renderStats();
+const WOD=[["звонИт","Ударение на втором слоге: он звонит, ты звонишь."],["тОрты","Ударение на первом слоге: торты, тортов."],["красИвее","Сравнительная степень: красИвее."],["срЕдства","Ударение на первом слоге: средства, средств."],["квартАл","Ударение на последнем слоге: квартал."],["щавЕль","Ударение на последнем слоге: щавель."],["алфавИт","Ударение на последнем слоге: алфавит."],["каталОг","Ударение на последнем слоге: каталог."],["свЁкла","Ударение на первом слоге: свёкла."],["жалюзИ","Несклоняемое слово, ударение на последнем слоге."],["здравствуйте","В слове непроизносимое «в»."],["чересчур","Пишется слитно: чересчур."],["прекрасный","ПРЕ- значит «очень»: прекрасный."],["вовремя","Слитно, когда значит «своевременно»."],["в течение","Предлог пишется раздельно: в течение дня."],["тоже","Слитно, если можно заменить на «и я»."],["чтобы","Союз пишется слитно."],["потому что","Союз пишется раздельно."],["эпитет","Образное определение: золотая осень."],["метафора","Скрытое сравнение: море смеха."],["синоним","Слово, близкое по смыслу: огромный, громадный."],["антоним","Слово с противоположным смыслом: добрый — злой."],["паронимы","Похожи по звучанию: одеть — надеть."],["корень","Главная значимая часть слова."]];
+const wi=Math.floor(Date.now()/864e5)%WOD.length;
+$("#wword").textContent=WOD[wi][0];$("#wtip").textContent=WOD[wi][1];
+$("#wsay").onclick=()=>{speak(WOD[wi][0].toLowerCase(),.85)};
+const TAG=["Выберите тему, пройдите тест и закрепите правило на практике.","Копите очки, держите серию дней и открывайте новые уровни.","Диктанты, схемы и игры по программе вашего класса."];let ti=0;
+setInterval(()=>{ti=(ti+1)%TAG.length;const p=document.querySelector(".hero p");if(p){p.style.animation="none";void p.offsetWidth;p.textContent=TAG[ti];p.style.animation="fadeUp .5s ease backwards"}},4500);
+function toast(t){const e=document.createElement("div");e.className="toast";e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),1500)}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("button.btn");if(!b||b.disabled)return;const r=b.getBoundingClientRect(),s=Math.max(r.width,r.height),i=document.createElement("span");i.className="rip";i.style.cssText=`width:${s}px;height:${s}px;left:${e.clientX-r.left-s/2}px;top:${e.clientY-r.top-s/2}px`;b.appendChild(i);setTimeout(()=>i.remove(),650)});
+$("#sortsel").onchange=e=>{SORT=e.target.value;showL()};
+$("#dfil").onchange=e=>{DF=+e.target.value;showL()};
+// ---- ИИ-провайдеры: бесплатные и платные ----
+function provHTML(p){const key=PR.keys[p.id]||"",model=PR.models[p.id]||p.model,on=PR.active===p.id;
+  return `<div class="prov${on?" act":""}"><div class="prow"><label><input type="radio" name="pact" value="${esc(p.id)}"${on?" checked":""}> <b>${esc(p.n)}</b></label><span class="meta">${esc(p.note||"")}</span>${p.link?`<a href="${p.link}" target="_blank" rel="noopener" style="color:var(--acc)">Получить ключ</a>`:""}${p.custom?`<button class="btn alt" data-x="${esc(p.id)}">Удалить</button>`:""}</div><div class="pf">${p.nokey?"":`<input type="password" data-k="${esc(p.id)}" placeholder="ключ API" value="${esc(key)}">`}<input data-m="${esc(p.id)}" placeholder="модель" value="${esc(model)}"><button class="btn alt" data-s="${esc(p.id)}">Сохранить</button></div>${p.vision?"":'<p class="meta" style="margin:6px 0 0">Не читает изображения: для рукописи и фото выберите Gemini, Claude или OpenAI.</p>'}</div>`}
+function renderProvs(){
+  if(!PR){$("#plist").innerHTML="";return}
+  const L=allProvs(),grp=f=>L.filter(p=>!!p.free===f).map(provHTML).join("")||'<p class="meta">Пока нет.</p>';
+  $("#plist").innerHTML=`<h3 class="pg">🆓 Бесплатные</h3>${grp(true)}<h3 class="pg">💳 Платные</h3>${grp(false)}`}
+$("#plist").onclick=e=>{const t=e.target;if(!PR)return;
+  if(t.name==="pact"){PR.active=t.value;prSave();renderProvs();return}
+  if(t.dataset.s){const id=t.dataset.s,k=$("#plist").querySelector('[data-k="'+id+'"]'),m=$("#plist").querySelector('[data-m="'+id+'"]');
+    if(k)PR.keys[id]=k.value.trim();PR.models[id]=m.value.trim();prSave();t.textContent="Сохранено ✓";setTimeout(renderProvs,900);return}
+  if(t.dataset.x){const id=t.dataset.x;PR.custom=PR.custom.filter(c=>c.id!==id);delete PR.keys[id];delete PR.models[id];if(PR.active===id)PR.active="anthropic";prSave();renderProvs()}};
+$("#cadd").onclick=()=>{if(!PR)return;const n=$("#cn").value.trim(),u=$("#cu").value.trim(),m=$("#cm").value.trim(),k=$("#ck").value.trim();
+  if(!n||!m||!/^https?:\/\//.test(u)){$("#cnote").textContent="Заполните название, адрес (начинается с https://) и модель.";return}
+  const id="c"+Date.now();PR.custom.push({id,n,url:u,model:m,free:+$("#cf").value,vision:$("#cv").checked,note:"свой API"});if(k)PR.keys[id]=k;PR.active=id;prSave();
+  ["cn","cu","cm","ck"].forEach(i=>{$("#"+i).value=""});$("#cnote").textContent="Добавлено и выбрано.";renderProvs()};
+
+// ---- упражнения к каждому правилу ----
+const apiMsg=s=>({400:"Запрос отклонён (400): проверьте ключ и название модели.",401:"Ключ не принят (401): проверьте ключ.",403:"Доступ запрещён (403): ключ неверный или модель недоступна в вашем регионе.",404:"Модель не найдена (404): проверьте её название в настройках провайдера.",429:"Лимит запросов исчерпан (429): подождите минуту или смените провайдера."}[s]||"Провайдер вернул ошибку "+(s||"")+". Проверьте ключ, модель и лимиты.");
+const CATS_S={"Фонетика":["Мама мыла раму.","Звуки мы слышим и произносим.","Ударение падает на один слог."],"Орфография":["Мы пишем слова без ошибок.","Проверочное слово помогает писать верно.","Весной в саду цветут яблони."],"Грамматика":["Дети играют во дворе.","Мы читаем интересную книгу.","Вчера я написал длинное письмо."],"Пунктуация":["Маша, иди сюда!","К сожалению, поезд опоздал.","Он пришёл, и мы начали."],"Лексика":["Слова бывают близкие и противоположные по смыслу.","Точное слово делает речь яркой."],"Речь":["Каждый текст имеет тему и основную мысль.","Хороший рассказ состоит из трёх частей."],"Диалоги":["Здравствуйте, меня зовут Анна.","Можно меню, пожалуйста?","Скажите, как пройти к вокзалу?"]};
+function topicSents(l){const out=[],add=t=>{t=String(t||"").trim();if(/^[А-ЯЁ«—]/.test(t)&&/[.!?»]$/.test(t)&&t.split(/\s+/).length>=3&&!out.includes(t))out.push(t)};
+  const walk=v=>{if(typeof v==="string")(v.match(/[^.!?]+[.!?]+/g)||[]).forEach(add);else if(v&&typeof v==="object")Object.values(v).forEach(walk)};
+  walk(SCH[l.t]||{});walk(l.e);DICT.filter(x=>x[2]<=(G||l.g)&&x[2]>=l.g-2).forEach(x=>add(x[0]));(CATS_S[l.c]||[]).forEach(add);["Мы изучаем русский язык.","Я люблю читать книги.","Сегодня на улице тепло."].forEach(add);
+  return shuffle(out).slice(0,6)}
+const EXC={};try{Object.assign(EXC,JSON.parse(LS.getItem("exc")||"{}"))}catch(e){}
+async function topicEx(l){const k=l.t+"|"+(G||l.g);if(EXC[k])return EXC[k];if(busy||!gate())return null;busy=true;
+  try{const d=await sample.json('Составь упражнения по теме русского языка «'+l.t+'» ('+l.d+') для ученика '+(G||l.g)+' класса. Ответь только JSON: {"build":["предложение","предложение"],"gap":[{"q":"предложение с пропуском ___","o":["вариант","вариант","вариант"],"a":0,"x":"краткое правило"}],"err":[{"o":["предложение с ошибкой","верное предложение","предложение с ошибкой"],"a":1,"x":"в чём ошибка"}]}. Нужно: в build 5 предложений по 4–9 слов с верными знаками препинания; в gap 5 заданий; в err 3 задания. Все предложения должны проверять именно эту тему. a — индекс верного варианта.',{cache:false});
+    const A=Array.isArray,S=x=>typeof x==="string"?x.trim().slice(0,160):"",ok=g=>g&&A(g.o)&&g.o.length>=2&&Number.isInteger(g.a)&&g.a>=0&&g.a<Math.min(4,g.o.length);
+    const r={build:(A(d.build)?d.build:[]).map(S).filter(t=>t.split(/\s+/).length>=3),gap:(A(d.gap)?d.gap:[]).filter(g=>ok(g)&&S(g.q)).map(g=>({q:S(g.q),o:g.o.slice(0,4).map(S),a:g.a,x:S(g.x)})),err:(A(d.err)?d.err:[]).filter(ok).map(g=>({o:g.o.slice(0,4).map(S),a:g.a,x:S(g.x)}))};
+    if(!r.build.length&&!r.gap.length&&!r.err.length)throw 0;EXC[k]=r;try{LS.setItem("exc",JSON.stringify(EXC))}catch(e){}return r}
+  catch(e){return null}finally{busy=false}}
+async function topicBuild(i){const l=LESSONS[i];document.querySelector('nav button[data-t="prac"]').click();$("#pmodes").children[1].click();
+  BT=l;BL=topicSents(l).map(t=>[t]);bnew();$("#bmeta").textContent="Тема «"+l.t+"»: ищу новые предложения…";
+  const r=await topicEx(l);
+  if(r&&r.build.length>1){BL=r.build.map(t=>[t]);bnew();$("#bmeta").textContent="Тема «"+l.t+"» · предложения от ИИ. Нажимайте слова по порядку."}
+  else $("#bmeta").textContent="Тема «"+l.t+"» · готовые предложения. Подключите ИИ во вкладке «Профиль», чтобы получать новые."}
+async function topicGap(i){const l=LESSONS[i],col=COL[l.c],run=$("#qrun");document.querySelector('nav button[data-t="quiz"]').click();
+  run.style.setProperty("--c",col);run.dataset.t=l.t;$("#qpick").classList.add("hide");run.classList.remove("hide");
+  $("#qmeta").textContent=l.t;$("#qtext").textContent="Готовлю упражнения…";$("#qexp").textContent="";$("#qnext").style.display="none";
+  $("#qopts").innerHTML='<div class="sk" style="width:90%"></div><div class="sk" style="width:70%"></div><div class="sk" style="width:80%"></div>';
+  const r=await topicEx(l);let L,ttl=l.t+" · пропуски и ошибки";
+  if(r&&(r.gap.length||r.err.length))L=[...r.gap.map(g=>({...g,q:"Что вставить? "+g.q})),...r.err.map(g=>({...g,q:"В каком предложении нет ошибок?"}))].map(q=>prep({...q,c:l.c,t:l.t}));
+  else{const P=BANK.filter(q=>q.c===l.c&&(!G||q.g<=G));L=shuffle(P.length>2?P:BANK.filter(q=>q.c===l.c)).slice(0,6).map(prep);ttl+=" (готовые задания)"}
+  startQ(L,ttl,col)}
+// ---- подключение Gemini ----
+$("#gset").onclick=()=>{if(!PR){$("#gnote").textContent="Сначала войдите в аккаунт.";return}PR.active="gemini";PR.models.gemini="gemini-3.1-flash-lite";prSave();renderProvs();const k=$("#plist").querySelector('[data-k="gemini"]');if(k){k.scrollIntoView({block:"center"});k.focus()}$("#gnote").textContent="Выбрано. Вставьте ключ, нажмите «Сохранить», затем проверьте подключение."};
+$("#gtest").onclick=async()=>{if(!PR){$("#gnote").textContent="Сначала войдите в аккаунт.";return}const p=activeProv(),k=$("#plist").querySelector('[data-k="'+p.id+'"]'),m=$("#plist").querySelector('[data-m="'+p.id+'"]');
+  if(k&&k.value.trim())PR.keys[p.id]=k.value.trim();if(m&&m.value.trim())PR.models[p.id]=m.value.trim();prSave();$("#gnote").textContent="Проверяю…";
+  try{const t=await APP.ai({messages:[{role:"user",content:"Ответь одним словом: привет"}]});$("#gnote").textContent="Подключено: "+p.n+", модель "+(PR.models[p.id]||p.model)+(t?". Ответ: "+t.slice(0,60):".")}
+  catch(e){$("#gnote").textContent=e&&e.code==="nokey"?"Сначала вставьте ключ API.":e&&e.code==="api"?apiMsg(e.status):"Нет связи с сервисом. Проверьте интернет и повторите."}};
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else setTimeout(start,0);
+</script>
+</body>
+</html>
